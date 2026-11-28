@@ -1,0 +1,20 @@
+{
+  "number": 3,
+  "buildId": "77fae677abed",
+  "createdAt": "2026-11-28T13:16:50.456Z",
+  "note": "harness-compatible phases: playing + internal stages",
+  "title": "Skuadron Badai",
+  "bytes": 62710,
+  "files": {
+    "game.js": "4dd7338ef8b6a9fd5eebd68d69136456126880aa7d2acd252886005ebc1afc7f",
+    "game.json": "a85fc3f687e453a24e45681eed834829e6ed63465b423948945e90ab099025bc",
+    "assets/ASSETS.json": "11f7de25edcfea7597c966d5cef6df0907424e2d9a38eaf5479e0949bc6c974a",
+    "assets/bomber.svg": "c7517fa4d627d2dcb0904406969293663e4b6df7734749c3d14a0eacf74f1587",
+    "assets/carrier.svg": "b7652cadc5a9142382eb24868ad103337e302c3e9e19d645e3a86bbf30561253",
+    "assets/fighter.svg": "6629205476c663064ae5abdb5def38791d8a2212495adf24759a1eadbf475e96",
+    "assets/gunship.svg": "2e225d9179a09f7427a6b8792eecbc40b653ffc2426313a7594b7de2b46db3f0",
+    "assets/jet.svg": "71b050c26c39165197a634dfb76985984076d2b59bc6da26b1204471efc54a2e",
+    "assets/ocean.svg": "d44240a25a0399f7edaccdb86036e8fb7c825d3c07fe4cabff3c25b6e3118e8b",
+    "assets/pickup.svg": "16ec4227fcdca878b7fd5e370791a3f555d0002e964144739a648445d48c6c39"
+  }
+}

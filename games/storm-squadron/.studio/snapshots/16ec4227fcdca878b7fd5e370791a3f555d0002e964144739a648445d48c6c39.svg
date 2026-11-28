@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Air-dropped supply crate on a parachute -->
+  <path d="M30 96 Q128 -14 226 96 Q200 112 176 98 Q152 120 128 100 Q104 120 80 98 Q56 112 30 96 Z" fill="#7c8a4a"/>
+  <path d="M30 96 Q78 34 128 30 Q178 34 226 96" fill="none" stroke="#5e6b36" stroke-width="4"/>
+  <path d="M79 98 L96 96 M177 98 L160 96 M128 30 L128 26" stroke="#5e6b36" stroke-width="3"/>
+  <path d="M40 92 L104 150 M216 92 L152 150 M128 36 L128 148" stroke="#4a5430" stroke-width="3"/>
+  <rect x="94" y="150" width="68" height="56" rx="6" fill="#a8763e" stroke="#5f411f" stroke-width="4"/>
+  <rect x="94" y="168" width="68" height="8" fill="#6e4a24"/>
+  <rect x="120" y="150" width="16" height="56" fill="#6e4a24"/>
+  <circle cx="128" cy="178" r="10" fill="#e8dfc8" stroke="#5f411f" stroke-width="3"/>
+</svg>
