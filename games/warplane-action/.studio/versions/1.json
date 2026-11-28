@@ -1,0 +1,17 @@
+{
+  "number": 1,
+  "buildId": "449e0ecbce8d",
+  "createdAt": "2026-11-28T16:25:31.471Z",
+  "note": "Created from the voxel template",
+  "title": "Warplane Action",
+  "bytes": 821366,
+  "files": {
+    "game.js": "1702492dbbd294ce68f5dbec810135fb3d93710f2f79a7e5afa1295a56a58290",
+    "game.json": "991ea4fdf541e856b99d4fb6cf4aa0b8fbb350ce8ad960383994e3dc33d8b40c",
+    "assets/ASSETS.json": "f1101572cec9759ab4765070668fe8657b4a4a31d03c248839f29af978160f69",
+    "assets/enemy.svg": "302bd36736ac145bf290e9e8fe6d3ff0f00582e7a9de68f45ae5af205d843d16",
+    "assets/ground.svg": "f2eac4e898cc8c3949f262ff5f85486b069b40c7669da54fdb90f4ff2c4e8a59",
+    "assets/hero.svg": "21362671d7b1cbdd0c001760e624410e9ecb66a316440e4427b429f9e4983655",
+    "assets/pickup.svg": "c9eaf4bdee19ee88974b9aa69acfd0332a1b58d493be46faf22b61593f6cda3c"
+  }
+}
