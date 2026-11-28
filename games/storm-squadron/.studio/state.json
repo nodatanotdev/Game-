@@ -5,10 +5,10 @@
   "orientation": "portrait",
   "build": {
     "artifact": "/home/user/Game-/games/storm-squadron/dist/index.html",
-    "buildId": "d34251762914",
-    "bytes": 63758,
+    "buildId": "2a15cb8ffb19",
+    "bytes": 74217,
     "title": "Skuadron Badai",
-    "builtAt": "2026-11-28T13:30:54.564Z"
+    "builtAt": "2026-11-28T16:13:07.891Z"
   },
   "slots": {
     "jet": {
@@ -71,6 +71,21 @@
       "history": 0,
       "candidates": []
     },
+    "fortress": {
+      "label": "Benteng Terbang",
+      "file": "assets/fortress.svg",
+      "transparent": true,
+      "record": {
+        "slot": "fortress",
+        "file": "assets/fortress.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T15:54:43.886Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "80ec092a5169f9d054fe2d72e2d1b20f388c0647257fb4819787931857845d51"
+      },
+      "history": 0,
+      "candidates": []
+    },
     "pickup": {
       "label": "Kotak Suplai",
       "file": "assets/pickup.svg",
@@ -89,6 +104,21 @@
         }
       },
       "history": 1,
+      "candidates": []
+    },
+    "shield": {
+      "label": "Kotak Perisai",
+      "file": "assets/shield.svg",
+      "transparent": true,
+      "record": {
+        "slot": "shield",
+        "file": "assets/shield.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T15:54:43.886Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "d3b020e787e82e72974fa3515fe42a0107f4852845f7034198ff2bf53314f310"
+      },
+      "history": 0,
       "candidates": []
     },
     "carrier": {
@@ -114,16 +144,16 @@
         "slot": "ocean",
         "file": "assets/ocean.svg",
         "source": "edited",
-        "appliedAt": "2026-11-28T13:24:34.096Z",
+        "appliedAt": "2026-11-28T16:10:22.432Z",
         "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
-        "sha256": "4704ebc5577c92722c2ca9214ce044b7fcfbfe53d1bdae30aedbc816f8274ddb",
+        "sha256": "34f9378007f9b8426e6f6c507fadd1d35479dc0b6cd365599cffa8fc17aaff8f",
         "basedOn": {
           "source": "edited",
           "file": "assets/ocean.svg",
           "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on."
         }
       },
-      "history": 1,
+      "history": 3,
       "candidates": []
     }
   },
@@ -135,6 +165,42 @@
   },
   "jobs": [],
   "versions": [
+    {
+      "number": 12,
+      "note": "clip terrain to world rect: dark letterbox, seamless ocean",
+      "createdAt": "2026-11-28T16:13:07.898Z",
+      "buildId": "2a15cb8ffb19"
+    },
+    {
+      "number": 11,
+      "note": "seamless ocean: base fill under tiles + 512px-periodic waves",
+      "createdAt": "2026-11-28T16:10:22.426Z",
+      "buildId": "a6b1d5524163"
+    },
+    {
+      "number": 10,
+      "note": "fix ocean seam, banner fit, HUD rows",
+      "createdAt": "2026-11-28T16:06:34.001Z",
+      "buildId": "88e2773e8254"
+    },
+    {
+      "number": 9,
+      "note": "boss balance: higher hold, wider spread, safer autopilot gap",
+      "createdAt": "2026-11-28T16:03:15.557Z",
+      "buildId": "16f007017b09"
+    },
+    {
+      "number": 8,
+      "note": "fix: startNextLevel restores playing phase",
+      "createdAt": "2026-11-28T16:00:34.541Z",
+      "buildId": "3c8c5480fbcc"
+    },
+    {
+      "number": 7,
+      "note": "polish: flying fortress boss, shield pickup, night sorties, level scaling",
+      "createdAt": "2026-11-28T15:54:43.882Z",
+      "buildId": "083a3b876b2b"
+    },
     {
       "number": 6,
       "note": "smarter autopilot: dodge bodies, keep altitude band, chase from distance",
@@ -173,5 +239,5 @@
     }
   ],
   "share": null,
-  "updatedAt": "2026-11-28T13:30:54.576Z"
+  "updatedAt": "2026-11-28T16:13:07.905Z"
 }

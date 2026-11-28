@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "assets": {
+    "hero": {
+      "slot": "hero",
+      "file": "assets/hero.svg",
+      "source": "template",
+      "appliedAt": "2026-11-28T12:57:35.817Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "87d09de0112c9ec3e63d28445335136476f76db69954dfa48dc38838a4ba8306"
+    },
+    "enemy": {
+      "slot": "enemy",
+      "file": "assets/enemy.svg",
+      "source": "template",
+      "appliedAt": "2026-11-28T12:57:35.817Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "13ea7eab8e55d672194a6fa59cc6298bb7f0a08c26b837262623a58cf9fb58f1"
+    },
+    "pickup": {
+      "slot": "pickup",
+      "file": "assets/pickup.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T13:09:07.616Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "16ec4227fcdca878b7fd5e370791a3f555d0002e964144739a648445d48c6c39",
+      "basedOn": {
+        "source": "template",
+        "file": "assets/pickup.svg",
+        "license": "MIT (bundled template art, original to dsh-game-studio)"
+      }
+    },
+    "background": {
+      "slot": "background",
+      "file": "assets/background.svg",
+      "source": "template",
+      "appliedAt": "2026-11-28T12:57:35.817Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "0ca3d0b1c52a2ec8887b0c36a8b1c6ec397bc79666ce431b9543a8882f0be6d0"
+    },
+    "jet": {
+      "slot": "jet",
+      "file": "assets/jet.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T13:09:07.612Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "71b050c26c39165197a634dfb76985984076d2b59bc6da26b1204471efc54a2e"
+    },
+    "fighter": {
+      "slot": "fighter",
+      "file": "assets/fighter.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T13:09:07.613Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "6629205476c663064ae5abdb5def38791d8a2212495adf24759a1eadbf475e96"
+    },
+    "gunship": {
+      "slot": "gunship",
+      "file": "assets/gunship.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T13:09:07.613Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "2e225d9179a09f7427a6b8792eecbc40b653ffc2426313a7594b7de2b46db3f0"
+    },
+    "bomber": {
+      "slot": "bomber",
+      "file": "assets/bomber.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T13:09:07.614Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "c7517fa4d627d2dcb0904406969293663e4b6df7734749c3d14a0eacf74f1587"
+    },
+    "carrier": {
+      "slot": "carrier",
+      "file": "assets/carrier.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T13:09:07.616Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "b7652cadc5a9142382eb24868ad103337e302c3e9e19d645e3a86bbf30561253"
+    },
+    "ocean": {
+      "slot": "ocean",
+      "file": "assets/ocean.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T13:24:34.096Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "4704ebc5577c92722c2ca9214ce044b7fcfbfe53d1bdae30aedbc816f8274ddb",
+      "basedOn": {
+        "source": "edited",
+        "file": "assets/ocean.svg",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on."
+      }
+    },
+    "fortress": {
+      "slot": "fortress",
+      "file": "assets/fortress.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T15:54:43.886Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "80ec092a5169f9d054fe2d72e2d1b20f388c0647257fb4819787931857845d51"
+    },
+    "shield": {
+      "slot": "shield",
+      "file": "assets/shield.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T15:54:43.886Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "d3b020e787e82e72974fa3515fe42a0107f4852845f7034198ff2bf53314f310"
+    }
+  }
+}

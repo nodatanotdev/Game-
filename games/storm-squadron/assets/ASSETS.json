@@ -82,14 +82,30 @@
       "slot": "ocean",
       "file": "assets/ocean.svg",
       "source": "edited",
-      "appliedAt": "2026-11-28T13:24:34.096Z",
+      "appliedAt": "2026-11-28T16:10:22.432Z",
       "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
-      "sha256": "4704ebc5577c92722c2ca9214ce044b7fcfbfe53d1bdae30aedbc816f8274ddb",
+      "sha256": "34f9378007f9b8426e6f6c507fadd1d35479dc0b6cd365599cffa8fc17aaff8f",
       "basedOn": {
         "source": "edited",
         "file": "assets/ocean.svg",
         "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on."
       }
+    },
+    "fortress": {
+      "slot": "fortress",
+      "file": "assets/fortress.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T15:54:43.886Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "80ec092a5169f9d054fe2d72e2d1b20f388c0647257fb4819787931857845d51"
+    },
+    "shield": {
+      "slot": "shield",
+      "file": "assets/shield.svg",
+      "source": "edited",
+      "appliedAt": "2026-11-28T15:54:43.886Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "d3b020e787e82e72974fa3515fe42a0107f4852845f7034198ff2bf53314f310"
     }
   }
 }

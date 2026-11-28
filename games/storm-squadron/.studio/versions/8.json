@@ -1,0 +1,22 @@
+{
+  "number": 8,
+  "buildId": "3c8c5480fbcc",
+  "createdAt": "2026-11-28T16:00:34.541Z",
+  "note": "fix: startNextLevel restores playing phase",
+  "title": "Skuadron Badai",
+  "bytes": 74002,
+  "files": {
+    "game.js": "202e6e57c8c37a6bf8a50876d548b1af5db66ff61a16f0a4f0a42791e787e15e",
+    "game.json": "861ba7285e350d4158a8e21364cd41c36b8cfdded21eb9dccdc4bbaef45ecfe2",
+    "assets/ASSETS.json": "02207458c2b124bbb77e3359eb2237982e503e04b1955a5c5cf0a8e40b7764e6",
+    "assets/bomber.svg": "c7517fa4d627d2dcb0904406969293663e4b6df7734749c3d14a0eacf74f1587",
+    "assets/carrier.svg": "b7652cadc5a9142382eb24868ad103337e302c3e9e19d645e3a86bbf30561253",
+    "assets/fighter.svg": "6629205476c663064ae5abdb5def38791d8a2212495adf24759a1eadbf475e96",
+    "assets/fortress.svg": "80ec092a5169f9d054fe2d72e2d1b20f388c0647257fb4819787931857845d51",
+    "assets/gunship.svg": "2e225d9179a09f7427a6b8792eecbc40b653ffc2426313a7594b7de2b46db3f0",
+    "assets/jet.svg": "71b050c26c39165197a634dfb76985984076d2b59bc6da26b1204471efc54a2e",
+    "assets/ocean.svg": "4704ebc5577c92722c2ca9214ce044b7fcfbfe53d1bdae30aedbc816f8274ddb",
+    "assets/pickup.svg": "16ec4227fcdca878b7fd5e370791a3f555d0002e964144739a648445d48c6c39",
+    "assets/shield.svg": "d3b020e787e82e72974fa3515fe42a0107f4852845f7034198ff2bf53314f310"
+  }
+}

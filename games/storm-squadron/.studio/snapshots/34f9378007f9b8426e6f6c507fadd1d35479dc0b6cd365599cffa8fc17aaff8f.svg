@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Seamless ocean tile: waves are exact 512px-periodic in x (16 segments of 32px) -->
+  <rect width="512" height="512" fill="#1a6fa8"/>
+  <path d="M0 24 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.5"/>
+  <path d="M0 88 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="#9fd2ea" stroke-width="4" fill="none" opacity="0.35"/>
+  <path d="M0 152 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.42"/>
+  <path d="M0 232 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="#9fd2ea" stroke-width="4" fill="none" opacity="0.35"/>
+  <path d="M0 296 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.5"/>
+  <path d="M0 376 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="#9fd2ea" stroke-width="4" fill="none" opacity="0.35"/>
+  <path d="M0 424 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.42"/>
+  <circle cx="60" cy="52" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="300" cy="120" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="140" cy="200" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="420" cy="270" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="90" cy="330" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="340" cy="400" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="230" cy="470" r="3" fill="#ffffff" opacity="0.28"/>
+</svg>

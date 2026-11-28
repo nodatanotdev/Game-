@@ -29,6 +29,10 @@
     fighterSize: 76,
     gunshipSize: 104,
     bomberSize: 136,
+    fortressHp: 40,
+    fortressSize: 200,
+    bossAtTime: 22,
+    shieldSeconds: 7,
     landingTime: 25,
     takeoffTime: 4.5
   };
@@ -92,6 +96,11 @@
   var restartGuard = 0;
 
   var gunLevel = 1;
+  var level = 1;           // sortie number (1 = day, 2+ = harder, night)
+  var night = false;
+  var shieldT = 0;         // seconds of shield remaining
+  var bossSpawned = false;
+  var wonT = 0;            // countdown in 'won' before the next sortie starts
   var fireTimer = 0;
   var scroll = 0;
   var scrollSpeed = 0;
@@ -110,6 +119,7 @@
   var joystick = null;
   var keys = Object.create(null);
   var auto = { up: false, down: false, left: false, right: false };
+  var animT = 0;           // wall-clock animation timer for blinking lights
 
   /* 4. ASSETS */
   var images = {};
@@ -205,6 +215,11 @@
     paused = false;
     restartGuard = 0;
     gunLevel = 1;
+    level = 1;
+    night = false;
+    shieldT = 0;
+    bossSpawned = false;
+    wonT = 0;
     fireTimer = 0.4;
     scroll = 0;
     scrollSpeed = 0;
@@ -228,7 +243,36 @@
     paused = false;
     joystick = null;
     restartGuard = 0.6;
-    if (won) sfx.win(); else sfx.lose();
+    if (won) { wonT = 2.2; sfx.win(); } else sfx.lose();
+    emitPhase();
+  }
+
+  /* Successful mission -> next sortie: harder, night from sortie 2 onward. */
+  function startNextLevel() {
+    level++;
+    night = level >= 2;
+    hearts = Math.min(R.hearts, hearts + 1);
+    phase = 'playing';
+    stage = 'takeoff';
+    takeoffT = 0;
+    timeLeft = R.duration;
+    elapsed = 0;
+    invuln = 0;
+    shieldT = 0;
+    bossSpawned = false;
+    fireTimer = 0.4;
+    spawnTimer = 1.2;
+    bomberClock = 18;
+    landingTimer = R.landingTime;
+    touchdownT = -1;
+    perfectLanding = false;
+    landingBannerDone = false;
+    banner = null;
+    jet = { x: 360, y: 1050, vx: 0, vy: 0, tilt: 0, onGround: true };
+    carrier = { x: 360, y: -360, ty: 238, settled: false };
+    enemies.length = 0; bullets.length = 0; ebullets.length = 0;
+    pickups.length = 0; particles.length = 0; floaters.length = 0;
+    showBanner('SORTIE ' + level + (night ? ' \u2014 MISI MALAM' : ''), 2.6);
     emitPhase();
   }
 
@@ -248,21 +292,23 @@
   function spawnEnemy() {
     if (enemies.length >= R.maxEnemies) return;
     var p = 1 - timeLeft / R.duration;             // 0..1 difficulty progress
+    var lv = level - 1;
+    var spd = 1 + lv * 0.16;
     var roll = Math.random();
     var type = roll < 0.62 ? 'fighter' : 'gunship';
     var e = { type: type, x: 0, y: -80, t: rand(0, TAU), fireT: rand(1.2, 2.4), hurt: 0 };
     if (type === 'fighter') {
-      e.hp = R.fighterHp;
+      e.hp = R.fighterHp + lv;
       e.size = R.fighterSize;
-      e.vy = 190 + p * 130;
+      e.vy = (190 + p * 130) * spd;
       e.baseX = rand(60, 660);
       e.amp = rand(30, 110);
       e.swf = rand(1.2, 2.4);
       e.score = 100;
     } else {
-      e.hp = R.gunshipHp;
+      e.hp = R.gunshipHp + lv * 2;
       e.size = R.gunshipSize;
-      e.vy = 80;
+      e.vy = 80 * spd;
       e.baseX = rand(90, 630);
       e.amp = rand(10, 30);
       e.swf = rand(0.5, 0.9);
@@ -282,6 +328,17 @@
       fireT: 1.6, hurt: 0, score: 600
     });
     showBanner('BOMBER BERAT MENDEKAT!', 2);
+  }
+
+  function spawnFortress() {
+    var hp = R.fortressHp + (level - 1) * 16;
+    enemies.push({
+      type: 'fortress', x: 360, y: -170, baseX: 360, amp: 120, swf: 0.35,
+      hp: hp, maxHp: hp, size: R.fortressSize, vy: 44, t: 0,
+      fireT: 2.4, hurt: 0, score: 1500, hold: false, burst: 0, burstT: 0
+    });
+    showBanner('BENTENG TERBANG MENDEKAT!', 2.8);
+    sfx.bigboom();
   }
 
   function dropPickup(x, y, force) {
@@ -305,13 +362,19 @@
   }
 
   function explode(e) {
-    var big = e.type === 'bomber';
+    var big = e.type === 'bomber' || e.type === 'fortress';
     addParticles(e.x, e.y, '#ff9c4a', big ? 34 : 16, big ? 260 : 180);
     addParticles(e.x, e.y, '#3a3f46', big ? 20 : 10, 140);
     score += e.score;
     addFloater(e.x, e.y, '+' + e.score, '#ffd66b');
     if (big) { shake = 0.5; sfx.bigboom(); } else sfx.boom();
-    if (big || Math.random() < 0.4) dropPickup(e.x, e.y, big && Math.random() < 0.5 ? 'gun' : null);
+    if (e.type === 'fortress') {
+      // The fortress always pays out a shield and a gun upgrade.
+      dropPickup(e.x - 44, e.y, 'shield');
+      dropPickup(e.x + 44, e.y, 'gun');
+    } else if (big || Math.random() < 0.4) {
+      dropPickup(e.x, e.y, big && Math.random() < 0.5 ? 'gun' : null);
+    }
   }
 
   function killEnemy(i) {
@@ -321,7 +384,7 @@
   }
 
   function hurtJet() {
-    if (invuln > 0) return;
+    if (invuln > 0 || shieldT > 0) return;
     hearts--;
     invuln = 1.4;
     shake = 0.4;
@@ -419,7 +482,9 @@
     updateParticles(dt);
     updateFloaters(dt);
     if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
-    if (phase === 'title' || phase === 'won' || phase === 'lost') return;
+    if (shieldT > 0) shieldT = Math.max(0, shieldT - dt);
+    if (phase === 'won') { wonT -= dt; if (wonT <= 0) startNextLevel(); return; }
+    if (phase === 'title' || phase === 'lost') return;
 
     if (stage === 'takeoff') updateTakeoff(dt);
     else if (stage === 'combat') updatePlaying(dt);
@@ -477,6 +542,11 @@
       if (!hasBomber) spawnBomber();
       bomberClock = 22;
     }
+    // The flying fortress arrives near the end of every sortie.
+    if (!bossSpawned && timeLeft <= R.bossAtTime) {
+      spawnFortress();
+      bossSpawned = true;
+    }
 
     updateEnemies(dt);
     updateBullets(dt);
@@ -487,6 +557,7 @@
 
   function updateEnemies(dt) {
     var drift = scrollSpeed * 0.4;
+    var rate = 1 + (level - 1) * 0.12;
     for (var i = enemies.length - 1; i >= 0; i--) {
       var e = enemies[i];
       e.t += dt;
@@ -498,7 +569,7 @@
         e.fireT -= dt;
         if (e.fireT <= 0 && e.y > 40 && e.y < 940) {
           fireAimed(e, 0);
-          e.fireT = rand(2.0, 3.2);
+          e.fireT = rand(2.0, 3.2) / rate;
         }
       } else if (e.type === 'gunship') {
         e.baseX += clamp(jet.x - e.baseX, -30, 30) * dt * 0.5;
@@ -509,7 +580,26 @@
           if (e.burstT <= 0) { fireAimed(e, 0); e.burst--; e.burstT = 0.13; }
         } else if (e.fireT <= 0 && e.y > 60 && e.y < 980) {
           e.burst = 2; e.burstT = 0;
-          e.fireT = rand(2.2, 3.1);
+          e.fireT = rand(2.2, 3.1) / rate;
+        }
+      } else if (e.type === 'fortress') {
+        // Descends, then holds a firing platform and sways.
+        if (!e.hold) {
+          if (e.y >= 215) e.hold = true;
+        } else {
+          e.y += (215 - e.y) * Math.min(1, dt * 1.4);
+          e.baseX += clamp(jet.x - e.baseX, -26, 26) * dt * 0.35;
+          e.x = e.baseX + Math.sin(e.t * e.swf) * e.amp;
+          e.fireT -= dt;
+          if (e.burst > 0) {
+            e.burstT -= dt;
+            if (e.burstT <= 0) { fireAimed(e, rand(-0.3, 0.3)); e.burst--; e.burstT = 0.18; }
+          } else if (e.fireT <= 0 && e.y > 60) {
+            for (var s = -2; s <= 2; s++) fireAimed(e, s * 0.3);
+            e.burst = 2 + Math.min(3, level - 1);
+            e.burstT = 0.6;
+            e.fireT = 3.8 / (1 + (level - 1) * 0.1);
+          }
         }
       } else { // bomber
         e.x += clamp(jet.x - e.x, -18, 18) * dt * 0.4;
@@ -573,6 +663,9 @@
     } else if (p.kind === 'repair') {
       hearts++; text = '+1 NYAWA';
       if (hearts > R.hearts) { hearts = R.hearts; score += 200; text = '+200'; }
+    } else if (p.kind === 'shield') {
+      shieldT = R.shieldSeconds;
+      text = 'PERISAI!';
     } else {
       score += 150;
     }
@@ -725,6 +818,7 @@
     ctx.setTransform(dpr * fitScale, 0, 0, dpr * fitScale, dpr * ox + shX, dpr * oy + shY);
 
     drawTerrain();
+    if (night) drawNightOverlay();
 
     var i;
     if (stage === 'landing' || phase === 'won') drawCarrier();
@@ -743,19 +837,24 @@
 
   function drawTerrain() {
     var w = world.w, h = world.h;
+    // Everything paints inside the world rect only: letterbox stays dark,
+    // and the base fill hides sub-pixel seams between ocean tiles.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
     var landBottom = LAND_END - scroll;
     var coastBottom = COAST_END - scroll;
 
-    // Ocean tile across the whole screen first (cheap base), land painted over.
+    // Ocean: flat base first (kills sub-pixel seams between tiles), then tiles.
+    ctx.fillStyle = '#1a6fa8';
+    ctx.fillRect(0, 0, w, h);
     if (images.ocean) {
       var startT = Math.floor(scroll / 512) * 512;
       for (var y = startT - scroll; y < h; y += 512) {
         ctx.drawImage(images.ocean, 0, y, 512, 512);
         ctx.drawImage(images.ocean, 512, y, 512, 512);
       }
-    } else {
-      ctx.fillStyle = '#1a6fa8';
-      ctx.fillRect(0, 0, w, h);
     }
 
     // Islands in the sea.
@@ -841,6 +940,27 @@
         ctx.fillRect(foam + 8, sTop + 2, 12, 3);
       }
     }
+    ctx.restore();
+  }
+
+  /* Night sortie: dark veil over the terrain + moon glints on open water. */
+  function drawNightOverlay() {
+    ctx.fillStyle = 'rgba(7,16,36,0.52)';
+    ctx.fillRect(0, 0, world.w, world.h);
+    var ci0 = Math.floor(scroll / CELL) - 1;
+    var ci1 = Math.floor((scroll + world.h) / CELL) + 1;
+    ctx.fillStyle = 'rgba(190,215,255,0.10)';
+    for (var ci = ci0; ci <= ci1; ci++) {
+      var cellT = ci * CELL;
+      if (cellT <= COAST_END) continue;             // glints only on the sea
+      var sy = cellT - scroll + CELL * 0.5;
+      if (sy < -CELL || sy > world.h + CELL) continue;
+      if (hash(ci * 3.7) > 0.55) {
+        ctx.beginPath();
+        ctx.ellipse(hash(ci * 9.1) * 600 + 60, sy, 40 + hash(ci * 4.9) * 55, 8 + hash(ci * 6.3) * 7, 0, 0, TAU);
+        ctx.fill();
+      }
+    }
   }
 
   function drawCarrier() {
@@ -883,7 +1003,7 @@
   }
 
   function fallbackShape(g, key, size) {
-    var colors = { jet: '#a9b4bf', fighter: '#a84048', gunship: '#8f3438', bomber: '#5a2730', pickup: '#7c8a4a', carrier: '#5a636e' };
+    var colors = { jet: '#a9b4bf', fighter: '#a84048', gunship: '#8f3438', bomber: '#5a2730', fortress: '#6e282c', pickup: '#7c8a4a', shield: '#3a6fa8', carrier: '#5a636e' };
     g.fillStyle = colors[key] || '#cccccc';
     g.strokeStyle = '#22303c';
     g.lineWidth = Math.max(3, size * 0.04);
@@ -933,6 +1053,22 @@
       ctx.fill();
     }
     drawCharacter(ctx, 'jet', R.jetSize);
+    // Night navigation lights: red port, green starboard, alternating blink.
+    if (night && !jet.onGround && Math.floor(animT * 2.5) % 2 === 0) {
+      ctx.fillStyle = '#ff5d6c';
+      ctx.beginPath(); ctx.arc(-R.jetSize * 0.3, R.jetSize * 0.06, 3.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#7ce8a0';
+      ctx.beginPath(); ctx.arc(R.jetSize * 0.3, R.jetSize * 0.06, 3.5, 0, TAU); ctx.fill();
+    }
+    if (shieldT > 0) {
+      ctx.strokeStyle = 'rgba(143,211,255,0.9)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 7]);
+      ctx.beginPath();
+      ctx.arc(0, 0, R.jetSize * 0.7, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
 
@@ -944,12 +1080,17 @@
     ctx.rotate(clamp(tilt, -0.25, 0.25));
     if (flash) ctx.globalAlpha = 0.75;
     drawCharacter(ctx, e.type, e.size);
+    if (night && Math.floor(animT * 2.5 + 1) % 2 === 0) {
+      ctx.fillStyle = '#ff5d6c';
+      ctx.beginPath(); ctx.arc(0, e.size * 0.28, 3.5, 0, TAU); ctx.fill();
+    }
     ctx.restore();
   }
 
   function drawPickup(p) {
     var bob = Math.sin(p.age * 3) * 5;
-    var ring = { coin: '#ffd66b', gun: '#9fe8ff', repair: '#ff8a8a' }[p.kind] || '#ffd66b';
+    var ring = { coin: '#ffd66b', gun: '#9fe8ff', repair: '#ff8a8a', shield: '#8fd3ff' }[p.kind] || '#ffd66b';
+    var key = p.kind === 'shield' ? 'shield' : 'pickup';
     ctx.save();
     ctx.translate(p.x, p.y + bob);
     ctx.strokeStyle = ring;
@@ -959,7 +1100,7 @@
     ctx.arc(0, 0, R.pickupSize * 0.62, 0, TAU);
     ctx.stroke();
     ctx.setLineDash([]);
-    drawCharacter(ctx, 'pickup', R.pickupSize);
+    drawCharacter(ctx, key, R.pickupSize);
     ctx.restore();
   }
 
@@ -1070,11 +1211,40 @@
     ctx.strokeText('Skor ' + score, hx + 10, hy + 1);
     ctx.fillText('Skor ' + score, hx + 10, hy);
 
+    // Sortie number, second row center (below the score line, no overlap).
+    var row2 = hy + fontSize * 1.3;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold ' + Math.round(17 * s) + 'px system-ui, sans-serif';
+    ctx.fillStyle = night ? '#bcd8ea' : '#ffe9a8';
+    ctx.strokeText('SORTIE ' + level, cssW / 2, row2 + 1);
+    ctx.fillText('SORTIE ' + level, cssW / 2, row2);
+
+    // Boss HP bar, third row.
+    var boss = null;
+    for (var bi = 0; bi < enemies.length; bi++) {
+      if (enemies[bi].type === 'fortress') boss = enemies[bi];
+    }
+    if (boss && phase === 'playing') {
+      var bw = cssW * 0.58;
+      var bx = (cssW - bw) / 2;
+      var by = row2 + fontSize * 0.85;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(bx - 2, by, bw + 4, 13);
+      ctx.fillStyle = '#ff6a4a';
+      ctx.fillRect(bx, by + 2, bw * Math.max(0, boss.hp / boss.maxHp), 9);
+    }
+
     ctx.textAlign = 'right';
     var tx = cssW - pad;
     var label = stage === 'landing' ? 'BBM ' + fmtTime(landingTimer) : fmtTime(timeLeft);
     ctx.strokeText(label, tx, hy + 1);
     ctx.fillText(label, tx, hy);
+
+    if (shieldT > 0 && phase === 'playing') {
+      ctx.fillStyle = '#8fd3ff';
+      ctx.strokeText('PERISAI ' + Math.ceil(shieldT) + 's', tx, row2 + 1);
+      ctx.fillText('PERISAI ' + Math.ceil(shieldT) + 's', tx, row2);
+    }
 
     if (phase === 'playing') {
       // Gun level pips.
@@ -1096,7 +1266,7 @@
       var a = clamp(banner.life / 0.4, 0, 1);
       ctx.globalAlpha = a;
       ctx.textAlign = 'center';
-      ctx.font = 'bold ' + Math.round(40 * s) + 'px system-ui, sans-serif';
+      fitFont(banner.text, 40 * s, cssW - 28, 'bold');
       ctx.strokeStyle = 'rgba(0,0,0,0.6)';
       ctx.lineWidth = 6;
       ctx.strokeText(banner.text, cssW / 2, cssH * 0.3);
@@ -1104,8 +1274,7 @@
       ctx.fillText(banner.text, cssW / 2, cssH * 0.3);
       ctx.globalAlpha = 1;
       ctx.textAlign = 'left';
-    }
-  }
+    }  }
 
   function fitFont(text, size, maxWidth, weight) {
     var s = size;
@@ -1157,6 +1326,9 @@
         ctx.fillStyle = '#9fe8ff';
         fitFont(perfectLanding ? 'Pendaratan sempurna di kapal induk!' : 'Selamat mendarat di kapal induk!', 22 * s, maxW);
         ctx.fillText(perfectLanding ? 'Pendaratan sempurna di kapal induk!' : 'Selamat mendarat di kapal induk!', cssW / 2, cssH * 0.6);
+        ctx.fillStyle = '#ffe9a8';
+        fitFont('Sortie ' + level + ' selesai \u2014 Sortie ' + (level + 1) + ' dimulai...', 20 * s, maxW);
+        ctx.fillText('Sortie ' + level + ' selesai \u2014 Sortie ' + (level + 1) + ' dimulai...', cssW / 2, cssH * 0.66);
       }
       ctx.fillStyle = '#bcd8ea';
       fitFont('Ketuk / tekan tombol untuk main lagi', 20 * s, maxW);
@@ -1183,6 +1355,7 @@
     if (!lastTime) lastTime = now;
     var dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
+    animT += dt;
     fpsFrames++;
     fpsAccum += dt;
     if (fpsAccum >= 0.5) { fps = Math.round(fpsFrames / fpsAccum); fpsFrames = 0; fpsAccum = 0; }
@@ -1199,7 +1372,7 @@
     } catch (e) { /* ignore */ }
   }
 
-  var CHARACTERS = ['jet', 'fighter', 'gunship', 'bomber', 'pickup'];
+  var CHARACTERS = ['jet', 'fighter', 'gunship', 'bomber', 'fortress', 'pickup', 'shield'];
   function renderSlots(size) {
     size = size || 256;
     var out = {};
@@ -1240,6 +1413,9 @@
     return {
       phase: phase,
       stage: stage,
+      level: level,
+      night: night,
+      shield: round(shieldT),
       time: round(stage === 'landing' ? landingTimer : timeLeft),
       score: round(score),
       hearts: round(hearts),
@@ -1294,14 +1470,15 @@
       var target = null, best = 1e9;
       for (var m = 0; m < es.length; m++) {
         var en = es[m];
-        var d = Math.abs(en.x - j.x) + (j.y - en.y > 170 ? 0 : 400) + (en.type === 'bomber' ? -60 : 0);
+        var d = Math.abs(en.x - j.x) + (j.y - en.y > 170 ? 0 : 400) + (en.type === 'fortress' ? -40 : (en.type === 'bomber' ? -60 : 0));
         if (d < best) { best = d; target = en; }
       }
       if (target && target.x !== undefined) {
         if (target.x < j.x - 20) auto.left = true;
         else if (target.x > j.x + 20) auto.right = true;
         var chase = j.y - target.y;
-        if (chase < 140) auto.down = true;      // too close: back off
+        var safeGap = target.type === 'fortress' ? 240 : 140;
+        if (chase < safeGap) auto.down = true;   // too close: back off
         else if (j.y > 900) auto.up = true;
         else if (j.y < 340) auto.down = true;
       } else {
