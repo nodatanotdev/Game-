@@ -5,10 +5,10 @@
   "orientation": "portrait",
   "build": {
     "artifact": "/home/user/Game-/games/warplane-action/dist/index.html",
-    "buildId": "a9bdec2eb8ce",
-    "bytes": 828770,
+    "buildId": "dcb67acf1baf",
+    "bytes": 850315,
     "title": "Warplane Action",
-    "builtAt": "2026-11-28T16:58:21.413Z"
+    "builtAt": "2026-11-28T19:06:31.306Z"
   },
   "slots": {
     "jet": {
@@ -146,6 +146,30 @@
   "jobs": [],
   "versions": [
     {
+      "number": 14,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-28T19:06:31.312Z",
+      "buildId": "dcb67acf1baf"
+    },
+    {
+      "number": 13,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-28T18:59:26.262Z",
+      "buildId": "7f3101879405"
+    },
+    {
+      "number": 12,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-28T18:51:48.999Z",
+      "buildId": "aefd9de45c3c"
+    },
+    {
+      "number": 11,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-28T18:39:15.729Z",
+      "buildId": "1807455a4bce"
+    },
+    {
       "number": 10,
       "note": "glide rings, staged landing descent, hint HUD",
       "createdAt": "2026-11-28T16:58:21.423Z",
@@ -207,5 +231,5 @@
     }
   ],
   "share": null,
-  "updatedAt": "2026-11-28T16:58:21.429Z"
+  "updatedAt": "2026-11-28T19:06:31.318Z"
 }
