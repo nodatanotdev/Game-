@@ -5,10 +5,10 @@
   "orientation": "portrait",
   "build": {
     "artifact": "/home/user/Game-/games/warplane-action/dist/index.html",
-    "buildId": "dcb67acf1baf",
-    "bytes": 850315,
+    "buildId": "a5df8f769dc8",
+    "bytes": 858005,
     "title": "Warplane Action",
-    "builtAt": "2026-11-28T19:06:31.306Z"
+    "builtAt": "2026-11-29T02:04:31.966Z"
   },
   "slots": {
     "jet": {
@@ -146,6 +146,24 @@
   "jobs": [],
   "versions": [
     {
+      "number": 17,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-29T02:04:31.973Z",
+      "buildId": "a5df8f769dc8"
+    },
+    {
+      "number": 16,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-29T01:53:20.053Z",
+      "buildId": "5ed5e4adc7a0"
+    },
+    {
+      "number": 15,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-29T01:50:14.775Z",
+      "buildId": "585530191fb2"
+    },
+    {
       "number": 14,
       "note": "Rebuilt",
       "createdAt": "2026-11-28T19:06:31.312Z",
@@ -216,20 +234,8 @@
       "note": "perf: merge models into single draw calls, instanced streaks",
       "createdAt": "2026-11-28T16:39:30.861Z",
       "buildId": "a4961b1a144a"
-    },
-    {
-      "number": 2,
-      "note": "M1: 3D scene, low-poly models, takeoff, chase cam",
-      "createdAt": "2026-11-28T16:34:23.339Z",
-      "buildId": "34823feabb61"
-    },
-    {
-      "number": 1,
-      "note": "Created from the voxel template",
-      "createdAt": "2026-11-28T16:25:31.471Z",
-      "buildId": "449e0ecbce8d"
     }
   ],
   "share": null,
-  "updatedAt": "2026-11-28T19:06:31.318Z"
+  "updatedAt": "2026-11-29T02:04:31.979Z"
 }

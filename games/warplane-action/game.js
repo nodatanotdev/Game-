@@ -41,6 +41,17 @@
     waveCount: 5, enemyCount: 5, aaaCount: 3, samCount: 2,
     enemyGunDamage: 4, aaaDamage: 4, samDamage: 35,
     missileSpeed: 175, aaRange: 900,
+    physics: {
+      gravity: 9.81, liftK: 0.008, dragK: 0.004, highGDrag: 0.00075,
+      pitchRate: 1.35, rollRate: 2.1, bankTurn: 2.6,
+      stallSpeed: 48, thrust: 2.55, alignRate: 0.55, ceiling: 780
+    },
+    combat: {
+      gunSpeed: 430, enemyGunSpeed: 400, aaaSpeed: 330,
+      aaaRange: 720, samRange: 1500, samLockTime: 1.6,
+      enemyAamCooldown: 4.5, missileTurn: 2.1, seadTurn: 1.4,
+      enemyFlareCd: 2.5, siteCapAaa: 6, siteCapSam: 4, aceHp: 300
+    },
     seed: 11,
     palette: {
       skyTopDay: '#2f7fd0', skyBottomDay: '#bfe3f2',
@@ -119,6 +130,99 @@
   var V3 = THREE.Vector3;
   function tmpV() { return new V3(); }
   var _t1 = new V3(), _t2 = new V3(), _t3 = new V3(), _t4 = new V3();
+
+  /* 3.5 AUDIO — procedural WebAudio SFX + engine drone (no external files;
+   * OpenGame asset protocol: generate assets in code when possible). */
+  var AC = null, master = null, eng = null, noiseBuffer = null, lastWarnBeep = 0;
+  function audioInit() {
+    if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } return; }
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      AC = new Ctx();
+      master = AC.createGain();
+      master.gain.value = 0.4;
+      master.connect(AC.destination);
+      var len = Math.floor(AC.sampleRate * 0.5);
+      noiseBuffer = AC.createBuffer(1, len, AC.sampleRate);
+      var data = noiseBuffer.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      // continuous engine drone (gain driven by throttle in engineUpdate)
+      var o1 = AC.createOscillator(); o1.type = 'sawtooth';
+      var o2 = AC.createOscillator(); o2.type = 'square';
+      var flt = AC.createBiquadFilter(); flt.type = 'lowpass';
+      flt.frequency.value = 320; flt.Q.value = 3;
+      eng = AC.createGain(); eng.gain.value = 0;
+      o1.frequency.value = 55; o2.frequency.value = 56.8;
+      o1.connect(flt); o2.connect(flt); flt.connect(eng); eng.connect(master);
+      o1.start(); o2.start();
+      eng.o1 = o1; eng.o2 = o2; eng.f = flt;
+    } catch (e) { AC = null; }
+  }
+  function sfxNoise(dur, vol, type, f0, f1) {
+    if (!AC || !noiseBuffer) return;
+    try {
+      var src = AC.createBufferSource(); src.buffer = noiseBuffer;
+      var flt = AC.createBiquadFilter(); flt.type = type || 'lowpass';
+      flt.frequency.setValueAtTime(f0 || 1200, AC.currentTime);
+      if (f1) flt.frequency.exponentialRampToValueAtTime(Math.max(40, f1), AC.currentTime + dur);
+      var g = AC.createGain();
+      g.gain.setValueAtTime(vol, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+      src.connect(flt); flt.connect(g); g.connect(master);
+      src.start(); src.stop(AC.currentTime + dur + 0.03);
+    } catch (e) { /* audio is best-effort */ }
+  }
+  function sfxTone(freq, dur, vol, type, slideTo) {
+    if (!AC) return;
+    try {
+      var o = AC.createOscillator(); o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, AC.currentTime);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), AC.currentTime + dur);
+      var g = AC.createGain();
+      g.gain.setValueAtTime(vol, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+      o.connect(g); g.connect(master);
+      o.start(); o.stop(AC.currentTime + dur + 0.03);
+    } catch (e) { /* audio is best-effort */ }
+  }
+  var sfx = {
+    gun: function (v) { sfxNoise(0.07, v || 0.22, 'bandpass', 2400, 800); },
+    launch: function () { sfxNoise(0.55, 0.25, 'bandpass', 1000, 180); sfxTone(320, 0.45, 0.07, 'sawtooth', 80); },
+    boom: function (v) { sfxNoise(0.9, v || 0.45, 'lowpass', 1000, 60); sfxTone(75, 0.55, (v || 0.45) * 0.6, 'sine', 28); },
+    lock: function () { sfxTone(1180, 0.09, 0.16, 'square'); },
+    flare: function () { sfxNoise(0.55, 0.25, 'highpass', 3200); },
+    warn: function () {
+      sfxTone(960, 0.1, 0.18, 'square');
+      setTimeout(function () { sfxTone(960, 0.1, 0.18, 'square'); }, 150);
+    },
+    hit: function () { sfxNoise(0.05, 0.18, 'highpass', 4200); },
+    click: function () { sfxTone(680, 0.05, 0.14, 'square'); }
+  };
+  function engineUpdate() {
+    if (!AC || !eng) return;
+    try {
+      var on = phase === 'playing' && player && player.alive;
+      var t = on ? player.throttle : 0;
+      var target = on ? 0.09 + t * 0.11 : 0;
+      eng.gain.value += (target - eng.gain.value) * 0.08;
+      var fr = 46 + t * 120 + (on ? clamp(player.vel.length() / 9, 0, 26) : 0);
+      eng.o1.frequency.value = fr;
+      eng.o2.frequency.value = fr * 1.031;
+      eng.f.frequency.value = 240 + t * 720;
+    } catch (e) { /* audio is best-effort */ }
+  }
+  // unlock audio on the first user gesture (browser autoplay policy)
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+    window.addEventListener(evt, function () { audioInit(); }, { passive: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!AC) return;
+    try { if (document.hidden) AC.suspend(); else AC.resume(); } catch (e) {}
+  });
+  document.addEventListener('click', function (ev) {
+    if (ev.target && ev.target.classList && ev.target.classList.contains('wpa-btn')) sfx.click();
+  });
 
   /* 4. AIRCRAFT CATALOG — 16 real fighter jets (researched list) */
   var JETS = [
@@ -334,6 +438,14 @@
     })
   );
   scene.add(sky);
+  // visible sun/moon disc (atmosphere cue)
+  var SUN_DIR = new V3(320, 520, 180).normalize();
+  var sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeCloudTexture(), color: '#fff6cf', transparent: true,
+    opacity: 0.95, depthWrite: false, fog: false
+  }));
+  sunSprite.scale.setScalar(260);
+  scene.add(sunSprite);
 
   var hemi = new THREE.HemisphereLight('#cfe4ff', '#3c4a3a', 1.05);
   scene.add(hemi);
@@ -661,6 +773,7 @@
     return g;
   }
   function spawnMissile(opts) {
+  sfx.launch();
     var m = {
       pos: opts.pos.clone(), dir: opts.dir.clone().normalize(), speed: opts.speed || 70,
       target: opts.target || null, life: opts.life || 6.5, dmg: opts.dmg || R.aamDamage,
@@ -740,7 +853,7 @@
   }
 
   /* 10. FLIGHT PHYSICS (momentum, lift, drag, stall — GameDev recipe) */
-  var GRAV = 9.81;
+  var GRAV = R.physics ? R.physics.gravity : 9.81;
   function craftBasis(c, out) {
     var e = _eul.set(c.pitch, c.yaw, c.roll, 'YXZ');
     out.nose.set(0, 0, -1).applyEuler(e);
@@ -757,13 +870,13 @@
     craftBasis(c, _bas);
     var speedF = clamp(speed / 95, 0.35, 1.25);
     var ctrl = 1;
-    var stall = speed < 48;
+    var stall = speed < R.physics.stallSpeed;
     if (stall) ctrl = clamp((speed - 30) / 18, 0.3, 1) * 0.7 + 0.3;
 
     // --- orientation (Ace Combat: stick = pitch + roll, bank-to-turn) ---
     var hiG = !!inp.highG;
-    var pitchRate = 1.35 * jet.agility * ctrl * (hiG ? 1.7 : 1) * speedF;
-    var rollRate = 2.1 * jet.agility * ctrl * (hiG ? 1.6 : 1);
+    var pitchRate = R.physics.pitchRate * jet.agility * ctrl * (hiG ? 1.7 : 1) * speedF;
+    var rollRate = R.physics.rollRate * jet.agility * ctrl * (hiG ? 1.6 : 1);
     c.pitch += inp.pitch * pitchRate * dt;
     c.roll += inp.roll * rollRate * dt;
     if (!inp.roll) c.roll = lerp(c.roll, 0, clamp(1.6 * dt, 0, 1)); // gentle wings-level
@@ -771,7 +884,7 @@
     c.roll = clamp(c.roll, -2.6, 2.6);
     c.yaw += (inp.yaw || 0) * 0.55 * ctrl * dt;
     // coordinated turn: bank induces yaw (right bank => yaw decreases)
-    var bankTurn = Math.tan(clamp(c.roll, -1.25, 1.25)) * GRAV * 2.6 / Math.max(speed, 55);
+    var bankTurn = Math.tan(clamp(c.roll, -1.25, 1.25)) * GRAV * R.physics.bankTurn / Math.max(speed, 55);
     c.yaw -= bankTurn * dt;
     if (stall) c.pitch -= (1 - clamp((speed - 30) / 18, 0, 1)) * 0.9 * dt; // nose drops
 
@@ -786,21 +899,21 @@
     // altitude thin-air + stall lift loss
     var altF = clamp(1 - (c.pos.y - 480) / 420, 0.35, 1);
     if (stall) CL *= clamp((speed - 30) / 18, 0.1, 1);
-    var aLift = v * v * CL * 0.008 * altF;
+    var aLift = v * v * CL * R.physics.liftK * altF;
     var liftDir = _t2.copy(_bas.up).addScaledVector(velDir, -velDir.dot(_bas.up));
     if (liftDir.lengthSq() < 0.0001) liftDir.copy(_bas.up);
     liftDir.normalize();
     var CD = 0.02 + 0.06 * CL * CL;
-    var aDrag = v * v * CD * 0.004;
-    if (hiG) aDrag += v * v * 0.00075; // high-G bleeds energy fast
-    var thr = c.throttle * 2.55 * (c.throttle > 0.93 ? 1.35 : 1);
+    var aDrag = v * v * CD * R.physics.dragK;
+    if (hiG) aDrag += v * v * R.physics.highGDrag; // high-G bleeds energy fast
+    var thr = c.throttle * R.physics.thrust * (c.throttle > 0.93 ? 1.35 : 1);
     // integrate
     c.vel.addScaledVector(_bas.nose, thr * dt);
     c.vel.addScaledVector(liftDir, aLift * dt);
     c.vel.addScaledVector(velDir, -aDrag * dt);
     c.vel.y -= GRAV * dt;
     // mild velocity-alignment so the nose leads (LOWLINE trick)
-    var align = clamp(speed / 90, 0, 1) * 0.55;
+    var align = clamp(speed / 90, 0, 1) * R.physics.alignRate;
     _t3.copy(_bas.nose).sub(velDir);
     c.vel.addScaledVector(_t3, align * speed * dt * 0.35);
     // storm gusts
@@ -818,7 +931,8 @@
     // ground / building collision
     var gy = groundHeight(c.pos.x, c.pos.z);
     if (c.pos.y < gy + 2.2) { c.pos.y = gy + 2.2; damageCraft(c, 999, 'crash'); return; }
-    if (c.pos.y > 780) { c.pos.y = 780; if (c.vel.y > 0) c.vel.y = 0; }
+    var ceilY = R.physics.ceiling;
+    if (c.pos.y > ceilY) { c.pos.y = ceilY; if (c.vel.y > 0) c.vel.y = 0; }
     for (var i = 0; i < buildings.length; i++) {
       var b = buildings[i];
       if (Math.abs(c.pos.x - b.x) < b.w && Math.abs(c.pos.z - b.z) < b.d && c.pos.y < b.h + 2) {
@@ -1089,7 +1203,7 @@
     missiles.forEach(function (m) { if (m.alive) removeMissile(m); });
     missiles.length = 0;
     // enemies
-    var n = Math.min(R.enemyCount + Math.floor((wave - 1) * 0.8), 9);
+    var n = Math.min(R.enemyCount + Math.floor((wave - 1) * 0.8), wave >= R.waveCount ? 8 : 9); // final wave: 8 wingmen + ACE = 9 total
     for (var i = 0; i < n; i++) {
       var pool = JETS.filter(function (j) { return j.nation !== selectedJet.nation || rnd() < 0.3; });
       var ej = pool[Math.floor(rnd() * pool.length)] || JETS[7];
@@ -1107,16 +1221,32 @@
       enemies.push(e);
     }
     // sites around player
-    for (var a = 0; a < R.aaaCount + Math.floor(wave / 2); a++) {
+    for (var a = 0; a < Math.min(R.aaaCount + Math.floor(wave / 2), R.combat.siteCapAaa); a++) {
       var sa = rr(-Math.PI, Math.PI), sd = rr(400, 1000);
       buildSite('aaa', player.pos.x + Math.sin(sa) * sd, player.pos.z + Math.cos(sa) * sd);
     }
-    for (var s2 = 0; s2 < R.samCount + Math.floor((wave - 1) / 2); s2++) {
+    for (var s2 = 0; s2 < Math.min(R.samCount + Math.floor((wave - 1) / 2), R.combat.siteCapSam); s2++) {
       var sma = rr(-Math.PI, Math.PI), smd = rr(500, 1200);
       buildSite('sam', player.pos.x + Math.sin(sma) * smd, player.pos.z + Math.cos(sma) * smd);
     }
+    // FINAL WAVE: enemy ACE (boss-class per GDD balance: HP 150-400)
+    if (wave >= R.waveCount) {
+      var elites = ['f22', 'su57', 'j20', 'typhoon', 'rafale'];
+      var aceJet = JET_BY_KEY[elites[Math.floor(rnd() * elites.length)]] || JETS[0];
+      var aA = rr(-Math.PI, Math.PI), aD = rr(700, 1100);
+      var ace = makeCraft(aceJet, {
+        x: player.pos.x + Math.sin(aA) * aD,
+        y: clamp(player.pos.y + rr(60, 160), 120, 420),
+        z: player.pos.z + Math.cos(aA) * aD,
+        yaw: aA
+      });
+      ace.hp = R.combat.aceHp; ace.maxHp = R.combat.aceHp;
+      ace.isAce = true; ace.missileCd = 3;
+      enemies.push(ace);
+    }
     el('wpa-wave').textContent = 'GELOMBANG ' + wave + ' · ' + b.name;
-    showHint('GELOMBANG ' + wave + ' — ' + b.name);
+    showHint('GELOMBANG ' + wave + ' — ' + b.name +
+      (wave >= R.waveCount ? ' · ★ ACE DI LAPANGAN!' : ''));
   }
   var hintT = 0;
   function showHint(text) {
@@ -1130,6 +1260,7 @@
     c.hp -= amount;
     c.hitFlash = 0.15;
     if (c.isPlayer) {
+      sfx.hit();
       dmgFlash = Math.min(1, dmgFlash + amount / 55);
       shakeT = Math.max(shakeT, 0.35);
     }
@@ -1140,9 +1271,11 @@
       spawnBurst(c.pos, '#ffe9a8', 8, 60, 2.2, 0.9, 0);
       spawnBurst(c.pos, '#3a3a3a', 8, 16, 4, 2.2, -3);
       if (c.isPlayer) {
+        sfx.boom(0.6);
         onPlayerDeath(source);
       } else {
-        score += 150;
+        score += c.isAce ? 500 : 150;
+        sfx.boom(0.42);
         var idx = enemies.indexOf(c);
         if (idx >= 0) enemies.splice(idx, 1);
         scene.remove(c.node);
@@ -1243,8 +1376,10 @@
       var spread = 0.012;
       _t1.copy(_bas.nose).addScaledVector(_bas.right, rr(-spread, spread)).addScaledVector(_bas.up, rr(-spread, spread)).normalize();
       _t2.copy(p.pos).addScaledVector(_bas.nose, 9).addScaledVector(_bas.up, -0.6);
-      spawnBullet(_t2, _t1, 430, R.gunDamage, true, 'gun');
+      spawnBullet(_t2, _t1, R.combat.gunSpeed, R.gunDamage, true, 'gun');
       spawnBurst(_t2, '#ffe27a', 1, 8, 0.8, 0.12, 0);
+      sfx.gun(0.24);
+      sfx.gun(0.24);
     }
     // AAM
     if (inpNow.missile && p.ammoAam > 0 && p.missileCd <= 0) {
@@ -1288,6 +1423,7 @@
         spawnBurst(_t3, '#ffe9a8', 3, 14, 1.3, 1.5, -9);
         spawnBurst(_t3, '#ffb347', 2, 8, 1.8, 1.2, -7);
       }
+      sfx.flare();
       showHint('FLARE!');
     }
   }
@@ -1300,7 +1436,7 @@
     if (t && (!t.alive || (t.hp !== undefined && t.hp <= 0))) { t = null; p.lockT = 0; }
     if (!t) {
       t = acquireLock(p, false);
-      if (t !== p.lockTarget) { p.lockT = 0; p.lockTarget = t; }
+      if (t !== p.lockTarget) { p.lockT = 0; p.lockTarget = t; if (t) sfx.lock(); }
     } else {
       // validate still in cone
       craftBasis(p, _bas);
@@ -1317,7 +1453,7 @@
       p.lockT += dt;
       var ready = p.lockT >= R.aamLockTime;
       var txt = el('wpa-locktxt');
-      txt.textContent = ready ? 'LOCK ✓ ' + p.lockTarget.jet.name : 'LOCKING…';
+      txt.textContent = ready ? 'LOCK ✓ ' + (p.lockTarget.isAce ? '★ ' : '') + p.lockTarget.jet.name : 'LOCKING…';
       txt.classList.toggle('ready', ready);
       // project target to screen
       _t1.copy(p.lockTarget.pos).project(camera);
@@ -1358,7 +1494,7 @@
       // break turn: perpendicular + dive
       aim.copy(toP).cross(_bas.up).normalize().addScaledVector(_bas.up, -0.45).normalize();
       if (e.flareCd <= 0 && incoming) {
-        e.flareCd = 2.5;
+        e.flareCd = R.combat.enemyFlareCd;
         e.flareT = 1.0;
         spawnBurst(e.pos, '#ffe9a8', 6, 14, 1.4, 1.3, -8);
       }
@@ -1408,12 +1544,13 @@
       e.gunCd = 0.14 + rr(0, 0.1);
       var sp = 0.02;
       _t4.copy(_bas.nose).addScaledVector(_bas.right, rr(-sp, sp)).addScaledVector(_bas.up, rr(-sp, sp)).normalize();
-      spawnBullet(_t3.copy(e.pos).addScaledVector(_bas.nose, 8), _t4, 400, R.enemyGunDamage, false, 'gun');
+      spawnBullet(_t3.copy(e.pos).addScaledVector(_bas.nose, 8), _t4, R.combat.enemyGunSpeed, R.enemyGunDamage, false, 'gun');
+      if (player && _t3.distanceTo(player.pos) < 265) sfx.gun(0.06);
     }
     if (aimDot > 0.955 && d2 > 240 && d2 < 950 && e.missileCd <= 0 && e.ammoAam > 0) {
       // fire with lock-time style delay simulated by missileCd initial
       e.ammoAam--;
-      e.missileCd = 4.5 + rr(0, 2);
+      e.missileCd = R.combat.enemyAamCooldown + rr(0, 2);
       spawnMissile({
         pos: _t3.copy(e.pos).addScaledVector(_bas.nose, 8),
         dir: _bas.nose, speed: 70, target: p, dmg: R.aamDamage,
@@ -1433,7 +1570,7 @@
       _t1.copy(p.pos).sub(s.pos);
       var d = _t1.length();
       if (s.type === 'aaa') {
-        if (d < 720 && s.cd <= 0 && p.pos.y > s.pos.y - 4) {
+        if (d < R.combat.aaaRange && s.cd <= 0 && p.pos.y > s.pos.y - 4) {
           s.burst = 5;
           s.cd = rr(1.6, 2.6);
         }
@@ -1445,16 +1582,16 @@
             var dir = _t2.copy(p.pos).addScaledVector(p.vel, d / 320).sub(s.pos).normalize();
             dir.x += rr(-0.03, 0.03); dir.y += rr(-0.02, 0.03); dir.z += rr(-0.03, 0.03);
             dir.normalize();
-            spawnBullet(_t3.copy(s.pos).addScaledVector(dir, 6), dir, 330, R.aaaDamage, false, 'aaa');
+            spawnBullet(_t3.copy(s.pos).addScaledVector(dir, 6), dir, R.combat.aaaSpeed, R.aaaDamage, false, 'aaa');
           }
           s.burstT -= dt;
         } else s.burstT = 0;
         // face player
         s.node.rotation.y = Math.atan2(p.pos.x - s.pos.x, p.pos.z - s.pos.z);
       } else { // SAM
-        if (d < 1500 && d > 140 && p.pos.y > 30) {
+        if (d < R.combat.samRange && d > 140 && p.pos.y > 30) {
           s.lockT += dt;
-          if (s.lockT > 1.6 && s.cd <= 0) {
+          if (s.lockT > R.combat.samLockTime && s.cd <= 0) {
             s.cd = 6 + rr(0, 2);
             s.lockT = 0;
             _t4.copy(p.pos).sub(s.pos).normalize();
@@ -1500,7 +1637,7 @@
         _t1.sub(m.pos);
         var d = _t1.length();
         _t1.multiplyScalar(1 / Math.max(0.001, d));
-        var turn = (m.isSEAD ? 1.4 : 2.1) * dt;
+        var turn = (m.isSEAD ? R.combat.seadTurn : R.combat.missileTurn) * dt;
         m.dir.lerp(_t1, clamp(turn, 0, 1)).normalize();
         m.speed = Math.min(m.speed + 60 * dt, m.isSEAD ? 150 : R.missileSpeed);
       } else {
@@ -1535,6 +1672,7 @@
             spawnBurst(hitT.pos, '#ff9b4d', 16, 40, 3.4, 1.5, 6);
             spawnBurst(hitT.pos, '#3a3a3a', 8, 14, 4.5, 2.4, -3);
             score += hitT.type === 'sam' ? 100 : 75;
+            sfx.boom(0.38);
             sites.splice(sites.indexOf(hitT), 1);
           }
         } else {
@@ -1589,6 +1727,7 @@
                 scene.remove(st.node);
                 spawnBurst(st.pos, '#ff9b4d', 14, 36, 3.2, 1.4, 5);
                 score += st.type === 'sam' ? 100 : 75;
+                sfx.boom(0.38);
                 sites.splice(s, 1);
               }
               hit = true; break;
@@ -1670,6 +1809,7 @@
       }
     }
     el('wpa-warn').style.display = warn ? 'block' : 'none';
+    if (warn && performance.now() - lastWarnBeep > 850) { lastWarnBeep = performance.now(); sfx.warn(); }
     // radar
     var ctx = radarCtx;
     ctx.clearRect(0, 0, 132, 132);
@@ -1761,6 +1901,7 @@
 
     try {
       resolveInput(now);
+      engineUpdate();
 
       if (phase === 'playing' && player) {
         player.gunCd -= dt; player.missileCd -= dt; player.flareCd -= dt; player.flareT -= dt;
@@ -1831,6 +1972,9 @@
       }
       updateCamera(dt);
       sky.position.copy(camera.position);
+      sunSprite.position.copy(camera.position).addScaledVector(SUN_DIR, 3200);
+      sunSprite.material.opacity = biome.night ? 0.3 : (biome.key === 'storm' ? 0.12 : 0.95);
+      sunSprite.material.color.set(biome.night ? '#d5e2ff' : '#fff6cf');
       renderer.render(scene, camera);
     } catch (err) {
       reportError('frame: ' + (err && err.message || err));
@@ -1942,7 +2086,7 @@
         yaw: Math.round(player.yaw * 100) / 100, pitch: Math.round(player.pitch * 100) / 100, roll: Math.round(player.roll * 100) / 100
       } : null,
       enemies: enemies.map(function (e) {
-        return { x: Math.round(e.pos.x), y: Math.round(e.pos.y), z: Math.round(e.pos.z), hp: e.hp, jet: e.jet.key };
+        return { x: Math.round(e.pos.x), y: Math.round(e.pos.y), z: Math.round(e.pos.z), hp: e.hp, jet: e.jet.key, ace: !!e.isAce };
       }),
       sites: sites.map(function (s) { return { x: Math.round(s.pos.x), y: Math.round(s.pos.y), z: Math.round(s.pos.z), type: s.type, hp: s.hp }; }),
       incoming: missiles.filter(function (m) { return m.alive && !m.fromPlayer && m.target === player; }).map(function (m) {

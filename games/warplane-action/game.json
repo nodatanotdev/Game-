@@ -2,16 +2,82 @@
   "schema": 1,
   "template": "voxel",
   "title": "Warplane Action",
-  "runtime": ["three"],
+  "runtime": [
+    "three"
+  ],
   "slots": {
-    "jet":      { "file": "assets/jet.svg",      "label": "Jet Tempur",   "size": [256, 256], "transparent": true },
-    "fighter":  { "file": "assets/fighter.svg",  "label": "Jet Musuh",    "size": [256, 256], "transparent": true },
-    "gunship":  { "file": "assets/gunship.svg",  "label": "Gunship",      "size": [256, 256], "transparent": true },
-    "bomber":   { "file": "assets/bomber.svg",   "label": "Bomber",       "size": [256, 256], "transparent": true },
-    "fortress": { "file": "assets/fortress.svg", "label": "Benteng Terbang", "size": [256, 256], "transparent": true },
-    "pickup":   { "file": "assets/pickup.svg",   "label": "Kotak Suplai", "size": [256, 256], "transparent": true },
-    "shield":   { "file": "assets/shield.svg",   "label": "Kotak Perisai", "size": [256, 256], "transparent": true },
-    "carrier":  { "file": "assets/carrier.svg",  "label": "Kapal Induk",  "size": [256, 256], "transparent": true }
+    "jet": {
+      "file": "assets/jet.svg",
+      "label": "Jet Tempur",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "fighter": {
+      "file": "assets/fighter.svg",
+      "label": "Jet Musuh",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "gunship": {
+      "file": "assets/gunship.svg",
+      "label": "Gunship",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "bomber": {
+      "file": "assets/bomber.svg",
+      "label": "Bomber",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "fortress": {
+      "file": "assets/fortress.svg",
+      "label": "Benteng Terbang",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "pickup": {
+      "file": "assets/pickup.svg",
+      "label": "Kotak Suplai",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "shield": {
+      "file": "assets/shield.svg",
+      "label": "Kotak Perisai",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "carrier": {
+      "file": "assets/carrier.svg",
+      "label": "Kapal Induk",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    }
   },
   "rules": {
     "hp": 100,
@@ -35,12 +101,47 @@
     "aaRange": 900,
     "seed": 7,
     "palette": {
-      "skyTopDay": "#2f7fd0", "skyBottomDay": "#bfe3f2",
-      "skyTopNight": "#0a1226", "skyBottomNight": "#1d2c50",
-      "fogDay": "#a8cfe0", "fogNight": "#14203a",
-      "waterDay": "#1a6fa8", "waterNight": "#0e2a48",
-      "landGrass": "#6bab5c", "landDirt": "#8b6446",
-      "sand": "#e2cd96", "runway": "#565d66", "accent": "#ffc463"
+      "skyTopDay": "#2f7fd0",
+      "skyBottomDay": "#bfe3f2",
+      "skyTopNight": "#0a1226",
+      "skyBottomNight": "#1d2c50",
+      "fogDay": "#a8cfe0",
+      "fogNight": "#14203a",
+      "waterDay": "#1a6fa8",
+      "waterNight": "#0e2a48",
+      "landGrass": "#6bab5c",
+      "landDirt": "#8b6446",
+      "sand": "#e2cd96",
+      "runway": "#565d66",
+      "accent": "#ffc463"
+    },
+    "physics": {
+      "gravity": 9.81,
+      "liftK": 0.008,
+      "dragK": 0.004,
+      "highGDrag": 0.00075,
+      "pitchRate": 1.35,
+      "rollRate": 2.1,
+      "bankTurn": 2.6,
+      "stallSpeed": 48,
+      "thrust": 2.55,
+      "alignRate": 0.55,
+      "ceiling": 780
+    },
+    "combat": {
+      "gunSpeed": 430,
+      "enemyGunSpeed": 400,
+      "aaaSpeed": 330,
+      "aaaRange": 720,
+      "samRange": 1500,
+      "samLockTime": 1.6,
+      "enemyAamCooldown": 4.5,
+      "missileTurn": 2.1,
+      "seadTurn": 1.4,
+      "enemyFlareCd": 2.5,
+      "siteCapAaa": 6,
+      "siteCapSam": 4,
+      "aceHp": 300
     }
   }
 }
