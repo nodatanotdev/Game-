@@ -134,6 +134,8 @@
   /* 3.5 AUDIO — procedural WebAudio SFX + engine drone (no external files;
    * OpenGame asset protocol: generate assets in code when possible). */
   var AC = null, master = null, eng = null, noiseBuffer = null, lastWarnBeep = 0;
+  var muted = false;
+  try { muted = localStorage.getItem('wpa_mute') === '1'; } catch (e) {}
   function audioInit() {
     if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } return; }
     try {
@@ -141,7 +143,7 @@
       if (!Ctx) return;
       AC = new Ctx();
       master = AC.createGain();
-      master.gain.value = 0.4;
+      master.gain.value = muted ? 0 : 0.4;
       master.connect(AC.destination);
       var len = Math.floor(AC.sampleRate * 0.5);
       noiseBuffer = AC.createBuffer(1, len, AC.sampleRate);
@@ -157,6 +159,7 @@
       o1.connect(flt); o2.connect(flt); flt.connect(eng); eng.connect(master);
       o1.start(); o2.start();
       eng.o1 = o1; eng.o2 = o2; eng.f = flt;
+      bgmEnsure();
     } catch (e) { AC = null; }
   }
   function sfxNoise(dur, vol, type, f0, f1) {
@@ -223,6 +226,48 @@
   document.addEventListener('click', function (ev) {
     if (ev.target && ev.target.classList && ev.target.classList.contains('wpa-btn')) sfx.click();
   });
+
+  /* BGM — ambient pads keyed to biome (fully procedural) */
+  var bgm = { g: null, filt: null, oscs: [], root: 0 };
+  var BGM_ROOT = { sea: 82.4, mountain: 73.4, city: 65.4, storm: 61.7, night: 55.0 };
+  var BGM_MULT = [1, 1.5, 2, 2.9966]; // root, 5th, octave, 7th
+  function bgmEnsure() {
+    if (!AC || bgm.g) return;
+    try {
+      bgm.g = AC.createGain(); bgm.g.gain.value = 0;
+      bgm.filt = AC.createBiquadFilter(); bgm.filt.type = 'lowpass';
+      bgm.filt.frequency.value = 520; bgm.filt.Q.value = 1.1;
+      for (var i = 0; i < BGM_MULT.length; i++) {
+        var o = AC.createOscillator();
+        o.type = i % 2 ? 'sine' : 'triangle';
+        o.frequency.value = 82.4 * BGM_MULT[i];
+        o.detune.value = (i - 1.5) * 7;
+        o.connect(bgm.filt);
+        o.start();
+        bgm.oscs.push(o);
+      }
+      bgm.filt.connect(bgm.g); bgm.g.connect(master);
+      var lfo = AC.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.05;
+      var lg = AC.createGain(); lg.gain.value = 240;
+      lfo.connect(lg); lg.connect(bgm.filt.frequency); lfo.start();
+      bgm.root = 82.4;
+    } catch (e) { bgm.g = null; }
+  }
+  function bgmUpdate() {
+    if (!AC || !bgm.g) return;
+    try {
+      var want = (phase === 'playing') && !document.hidden && !muted;
+      var t = want ? 0.055 : 0;
+      bgm.g.gain.value += (t - bgm.g.gain.value) * 0.015;
+      var r = BGM_ROOT[biome.key] || 82.4;
+      if (Math.abs(r - bgm.root) > 0.5) {
+        bgm.root = r;
+        for (var i = 0; i < bgm.oscs.length; i++) {
+          bgm.oscs[i].frequency.setTargetAtTime(r * BGM_MULT[i], AC.currentTime, 2.0);
+        }
+      }
+    } catch (e) { /* audio is best-effort */ }
+  }
 
   /* 4. AIRCRAFT CATALOG — 16 real fighter jets (researched list) */
   var JETS = [
@@ -1052,7 +1097,19 @@
       '.wpa-stats i{position:absolute;left:0;top:0;bottom:0;background:#5fb0ff;display:block}',
       '#wpa-hangarFoot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:8px}',
       '#wpa-thrlabel{position:absolute;right:176px;bottom:148px;font-size:10px;opacity:.8}',
-      '.wpa-dmgnum{position:absolute;font-size:15px;font-weight:800;color:#ffd24a;text-shadow:0 1px 3px #000;pointer-events:none}'
+      '.wpa-dmgnum{position:absolute;font-size:15px;font-weight:800;color:#ffd24a;text-shadow:0 1px 3px #000;pointer-events:none}',
+      '#wpa-mute{position:absolute;top:10px;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;background:rgba(4,14,24,.7);border:1px solid rgba(140,200,255,.4);border-radius:8px;font-size:16px;padding:4px 10px;line-height:1;color:#eaf4ff;z-index:6}',
+      '#wpa-rot{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#10203a,#05070d);font-family:system-ui,-apple-system,sans-serif;color:#eaf4ff;text-align:center;pointer-events:auto}',
+      '#wpa-rot .rr{max-width:340px;padding:20px}',
+      '#wpa-rot .ic{font-size:60px;display:inline-block;animation:wpaRot 2.2s ease-in-out infinite}',
+      '#wpa-rot .tx{font-size:22px;font-weight:900;letter-spacing:3px;margin-top:10px}',
+      '#wpa-rot .sb{font-size:14px;opacity:.85;margin-top:10px;line-height:1.5}',
+      '@keyframes wpaRot{0%,15%{transform:rotate(0)}50%,85%{transform:rotate(90deg)}100%{transform:rotate(0)}}',
+      '@media (orientation:portrait){#wpa-rot{display:flex}}',
+      '#wpa-toplist{background:rgba(4,14,24,.6);border:1px solid rgba(140,200,255,.3);border-radius:10px;padding:10px 18px;min-width:240px;text-align:center}',
+      '#wpa-toplist .tl-h{font-size:11px;letter-spacing:2px;opacity:.75;margin-bottom:6px}',
+      '#wpa-toplist .tl-i{display:flex;justify-content:space-between;gap:18px;font-size:14px;padding:2px 0}',
+      '#wpa-toplist .tl-i.dim{opacity:.55}'
     ].join('\n');
     document.head.appendChild(style);
 
@@ -1085,11 +1142,14 @@
       '<div id="wpa-title"><h1>' + TITLE.toUpperCase() + '</h1>',
       '<div class="tag">Dogfight jet tempur: 16 pesawat, meriam, rudal AAM, SEAD, flare, AAA &amp; SAM.<br>',
       'Tahan ban berputar kiri untuk belok (Expert), throttle kanan, G = High-G turn.</div>',
+      '<div id="wpa-toplist"></div>',
       '<button class="wpa-btn" id="wpa-start">MASUK HANGAR</button></div>',
       '<div id="wpa-hangar"><h2>PILIH PESAWAT</h2><div id="wpa-grid"></div>',
       '<div id="wpa-hangarFoot"><span id="wpa-selinfo" style="font-size:13px;opacity:.85"></span>',
       '<button class="wpa-btn" id="wpa-sortie">MULAI SORTIE ▶</button></div></div>',
-      '<div id="wpa-over" class="wpa-over" style="display:none"></div>'
+      '<div id="wpa-over" class="wpa-over" style="display:none"></div>',
+      '<button id="wpa-mute" title="Suara">🔊</button>',
+      '<div id="wpa-rot"><div class="rr"><div class="ic">📱</div><div class="tx">MODE LANDSCAPE WAJIB</div><div class="sb">Putar perangkat ke posisi horizontal (landscape) untuk bermain — layar vertikal tidak didukung.</div></div></div>'
     ].join('');
     document.body.appendChild(hud);
     return hud;
@@ -1170,6 +1230,21 @@
   function waveBiome() { return BIOMES[(wave - 1) % BIOMES.length]; }
 
   function startSortie() {
+    // force landscape: fullscreen + orientation lock (best-effort, mobile)
+    try {
+      var de = document.documentElement;
+      if (!document.fullscreenElement && de.requestFullscreen) {
+        var pf = de.requestFullscreen();
+        if (pf && pf.then) pf.then(function () {
+          try {
+            if (screen.orientation && screen.orientation.lock) {
+              var lk = screen.orientation.lock('landscape');
+              if (lk && lk.catch) lk.catch(function () {});
+            }
+          } catch (e) {}
+        }).catch(function () {});
+      }
+    } catch (e) {}
     // fresh run
     wave = 1; score = 0;
     clearCombat();
@@ -1286,6 +1361,7 @@
   function onPlayerDeath(source) {
     phase = 'lost';
     best = Math.max(best, score);
+    try { localStorage.setItem('wpa_score', String(best)); } catch (e) {}
     var ov = el('wpa-over');
     ov.style.display = 'flex';
     ov.innerHTML = '<h1>PESAWAT HANCUR</h1><div class="sub">Tertembak oleh ' + (source || 'musuh') + '</div>' +
@@ -1293,7 +1369,7 @@
       '<button class="wpa-btn" id="wpa-cont">▶ LANJUTKAN</button>' +
       '<button class="wpa-btn alt" id="wpa-restart">↺ MULAI DARI AWAL</button>';
     el('wpa-cont').addEventListener('click', continueRun);
-    el('wpa-restart').addEventListener('click', function () { startSortie(); });
+    el('wpa-restart').addEventListener('click', function () { recordScore(score); startSortie(); });
   }
   function continueRun() {
     // respawn at same wave, keep score, restore HP & ammo partially
@@ -1307,9 +1383,38 @@
     player.ammoSead = Math.max(player.ammoSead, 2);
     showHint('KEMBALI KE PERTEMPURAN!');
   }
+  function loadScores() {
+    try { return JSON.parse(localStorage.getItem('wpa_scores') || '[]'); } catch (e) { return []; }
+  }
+  function recordScore(v) {
+    if (!v || v <= 0) return;
+    var arr = loadScores();
+    arr.push(Math.round(v));
+    arr.sort(function (a, b) { return b - a; });
+    arr = arr.slice(0, 5);
+    try { localStorage.setItem('wpa_scores', JSON.stringify(arr)); } catch (e) {}
+    renderTitleBoard();
+  }
+  function renderTitleBoard() {
+    var n = el('wpa-toplist');
+    if (!n) return;
+    var arr = loadScores();
+    var html = '<div class="tl-h">TOP SKOR LOKAL · REKOR ' + best + '</div>';
+    if (arr.length) {
+      for (var i = 0; i < arr.length; i++) {
+        html += '<div class="tl-i"><span>' + (i + 1) + '.</span><b>' + arr[i] + '</b></div>';
+      }
+    } else {
+      html += '<div class="tl-i dim"><span>—</span><span>belum ada penerbangan</span></div>';
+    }
+    n.innerHTML = html;
+  }
+
   function winRun() {
     phase = 'won';
     best = Math.max(best, score);
+    recordScore(score);
+    try { localStorage.setItem('wpa_score', String(best)); } catch (e) {}
     var ov = el('wpa-over');
     ov.style.display = 'flex';
     ov.innerHTML = '<h1>★ MISI SELESAI ★</h1><div class="sub">Semua gelombang berhasil dilewati!</div>' +
@@ -1329,6 +1434,13 @@
     buildHangar();
   });
   el('wpa-sortie').addEventListener('click', startSortie);
+  el('wpa-mute').addEventListener('click', function () {
+    muted = !muted;
+    try { localStorage.setItem('wpa_mute', muted ? '1' : '0'); } catch (e) {}
+    if (master) { try { master.gain.value = muted ? 0 : 0.4; } catch (e) {} }
+    el('wpa-mute').textContent = muted ? '🔇' : '🔊';
+  });
+  el('wpa-mute').textContent = muted ? '🔇' : '🔊';
 
   /* 13. COMBAT — guns, lock-on, SEAD, flares */
   function acquireLock(c, wantSEAD) {
@@ -1902,6 +2014,7 @@
     try {
       resolveInput(now);
       engineUpdate();
+      bgmUpdate();
 
       if (phase === 'playing' && player) {
         player.gunCd -= dt; player.missileCd -= dt; player.flareCd -= dt; player.flareT -= dt;
@@ -2183,5 +2296,7 @@
 
   /* boot */
   buildBiome('sea');
+  try { best = parseInt(localStorage.getItem('wpa_score') || '0', 10) || 0; } catch (e) {}
+  renderTitleBoard();
   requestAnimationFrame(frame);
 })();

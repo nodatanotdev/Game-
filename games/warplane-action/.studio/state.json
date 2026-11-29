@@ -5,10 +5,10 @@
   "orientation": "portrait",
   "build": {
     "artifact": "/home/user/Game-/games/warplane-action/dist/index.html",
-    "buildId": "a5df8f769dc8",
-    "bytes": 858005,
+    "buildId": "fb90d3604aae",
+    "bytes": 863802,
     "title": "Warplane Action",
-    "builtAt": "2026-11-29T02:04:31.966Z"
+    "builtAt": "2026-11-29T02:33:12.774Z"
   },
   "slots": {
     "jet": {
@@ -146,6 +146,12 @@
   "jobs": [],
   "versions": [
     {
+      "number": 18,
+      "note": "Rebuilt",
+      "createdAt": "2026-11-29T02:33:12.780Z",
+      "buildId": "fb90d3604aae"
+    },
+    {
       "number": 17,
       "note": "Rebuilt",
       "createdAt": "2026-11-29T02:04:31.973Z",
@@ -228,14 +234,8 @@
       "note": "fix flame ref + resilient loop",
       "createdAt": "2026-11-28T16:41:24.568Z",
       "buildId": "e9d35dfeee13"
-    },
-    {
-      "number": 3,
-      "note": "perf: merge models into single draw calls, instanced streaks",
-      "createdAt": "2026-11-28T16:39:30.861Z",
-      "buildId": "a4961b1a144a"
     }
   ],
   "share": null,
-  "updatedAt": "2026-11-29T02:04:31.979Z"
+  "updatedAt": "2026-11-29T02:33:12.787Z"
 }

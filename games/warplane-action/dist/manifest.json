@@ -1,0 +1,20 @@
+{
+  "name": "Warplane Action — Dogfight",
+  "short_name": "Warplane",
+  "description": "Game jet tempur 3D: 16 pesawat, momentum flight ala Ace Combat, meriam, rudal AAM, SEAD, flare, AAA & SAM.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "theme_color": "#0a0f1a",
+  "background_color": "#05070d",
+  "lang": "id",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
