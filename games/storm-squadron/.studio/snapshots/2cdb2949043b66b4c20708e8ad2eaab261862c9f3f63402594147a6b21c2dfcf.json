@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "template": "collector",
+  "title": "Skuadron Badai",
+  "slots": {
+    "jet":     { "file": "assets/jet.svg",     "label": "Jet Tempur F/A-18", "size": [256, 256], "transparent": true },
+    "fighter": { "file": "assets/fighter.svg", "label": "Jet Musuh",         "size": [256, 256], "transparent": true },
+    "gunship": { "file": "assets/gunship.svg", "label": "Gunship",           "size": [256, 256], "transparent": true },
+    "bomber":  { "file": "assets/bomber.svg",  "label": "Bomber Berat",      "size": [256, 256], "transparent": true },
+    "pickup":  { "file": "assets/pickup.svg",  "label": "Kotak Suplai",      "size": [256, 256], "transparent": true },
+    "carrier": { "file": "assets/carrier.svg", "label": "Kapal Induk",       "size": [1024, 512], "transparent": true },
+    "ocean":   { "file": "assets/ocean.svg",   "label": "Samudra",           "size": [512, 512], "transparent": false, "tile": true }
+  },
+  "rules": {
+    "duration": 70,
+    "hearts": 3,
+    "jetSpeed": 360,
+    "jetSize": 96,
+    "scrollSpeed": 300,
+    "fireInterval": 0.15,
+    "bulletSpeed": 760,
+    "enemyBulletSpeed": 300,
+    "fighterHp": 2,
+    "gunshipHp": 6,
+    "bomberHp": 14,
+    "spawnEvery": 1.7,
+    "maxEnemies": 5,
+    "pickupSize": 62,
+    "fighterSize": 76,
+    "gunshipSize": 104,
+    "bomberSize": 136,
+    "landingTime": 25,
+    "takeoffTime": 4.5
+  }
+}

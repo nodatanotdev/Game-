@@ -1,0 +1,17 @@
+{
+  "number": 1,
+  "buildId": "000fa8d1c567",
+  "createdAt": "2026-11-28T12:44:20.160Z",
+  "note": "Created from the collector template",
+  "title": "Smoke Test Game",
+  "bytes": 46423,
+  "files": {
+    "game.js": "c35a3a8abf87fa582f39fc7b83af4dad00c4b6f3770b24cd7cca6cf875648acf",
+    "game.json": "2a48d6f5607a1afbfcb80b0ac9a2eeea9af62adbc8ca724d0fcf251b19b8d717",
+    "assets/ASSETS.json": "78200bf6950893e721557867c9d5584739982e334dd1fc1e7bffec650f29c762",
+    "assets/background.svg": "0ca3d0b1c52a2ec8887b0c36a8b1c6ec397bc79666ce431b9543a8882f0be6d0",
+    "assets/enemy.svg": "13ea7eab8e55d672194a6fa59cc6298bb7f0a08c26b837262623a58cf9fb58f1",
+    "assets/hero.svg": "87d09de0112c9ec3e63d28445335136476f76db69954dfa48dc38838a4ba8306",
+    "assets/pickup.svg": "2b0fb8f03e700b0703645ea3b78a5ce0ae5068fe2aa9f7ca9cc40b88b3dd213d"
+  }
+}

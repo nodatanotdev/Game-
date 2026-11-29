@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "template": "voxel",
+  "title": "Warplane Action",
+  "runtime": ["three"],
+  "slots": {
+    "jet":      { "file": "assets/jet.svg",      "label": "Jet Tempur",   "size": [256, 256], "transparent": true },
+    "fighter":  { "file": "assets/fighter.svg",  "label": "Jet Musuh",    "size": [256, 256], "transparent": true },
+    "gunship":  { "file": "assets/gunship.svg",  "label": "Gunship",      "size": [256, 256], "transparent": true },
+    "bomber":   { "file": "assets/bomber.svg",   "label": "Bomber",       "size": [256, 256], "transparent": true },
+    "fortress": { "file": "assets/fortress.svg", "label": "Benteng Terbang", "size": [256, 256], "transparent": true },
+    "pickup":   { "file": "assets/pickup.svg",   "label": "Kotak Suplai", "size": [256, 256], "transparent": true },
+    "shield":   { "file": "assets/shield.svg",   "label": "Kotak Perisai", "size": [256, 256], "transparent": true },
+    "carrier":  { "file": "assets/carrier.svg",  "label": "Kapal Induk",  "size": [256, 256], "transparent": true }
+  },
+  "rules": {
+    "duration": 70,
+    "hearts": 3,
+    "jetSpeed": 26,
+    "jetSize": 3.6,
+    "scrollSpeed": 55,
+    "fireInterval": 0.15,
+    "bulletSpeed": 120,
+    "enemyBulletSpeed": 52,
+    "fighterHp": 2,
+    "gunshipHp": 6,
+    "bomberHp": 14,
+    "fortressHp": 40,
+    "bossAtTime": 22,
+    "shieldSeconds": 7,
+    "spawnEvery": 1.7,
+    "maxEnemies": 5,
+    "pickupSize": 2.6,
+    "landingTime": 25,
+    "takeoffTime": 4.5,
+    "seed": 11,
+    "palette": {
+      "skyTopDay": "#2f7fd0", "skyBottomDay": "#bfe3f2", "skyTopNight": "#0a1226", "skyBottomNight": "#1d2c50",
+      "fogDay": "#a8cfe0", "fogNight": "#14203a",
+      "waterDay": "#1a6fa8", "waterNight": "#0e2a48", "landGrass": "#6bab5c", "landDirt": "#8b6446",
+      "sand": "#e2cd96", "runway": "#565d66", "accent": "#ffc463"
+    }
+  }
+}

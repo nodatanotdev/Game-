@@ -1,0 +1,27 @@
+{
+  "savedAt": "2026-11-28T16:06:34.006Z",
+  "file": "/home/user/Game-/games/storm-squadron/.studio/history/ocean/2026-11-28T16-06-34-006Z-mx0lrr4m-004fed-ocean.svg",
+  "spec": {
+    "file": "assets/ocean.svg",
+    "label": "Samudra",
+    "size": [
+      512,
+      512
+    ],
+    "transparent": false,
+    "tile": true
+  },
+  "record": {
+    "slot": "ocean",
+    "file": "assets/ocean.svg",
+    "source": "edited",
+    "appliedAt": "2026-11-28T13:24:34.096Z",
+    "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+    "sha256": "4704ebc5577c92722c2ca9214ce044b7fcfbfe53d1bdae30aedbc816f8274ddb",
+    "basedOn": {
+      "source": "edited",
+      "file": "assets/ocean.svg",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on."
+    }
+  }
+}

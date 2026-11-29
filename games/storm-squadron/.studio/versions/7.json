@@ -1,0 +1,22 @@
+{
+  "number": 7,
+  "buildId": "083a3b876b2b",
+  "createdAt": "2026-11-28T15:54:43.882Z",
+  "note": "polish: flying fortress boss, shield pickup, night sorties, level scaling",
+  "title": "Skuadron Badai",
+  "bytes": 73981,
+  "files": {
+    "game.js": "11fb69f9ef5ff18fb1196e7df48d99649ad79ef1ade68ef1b481391751c5a069",
+    "game.json": "861ba7285e350d4158a8e21364cd41c36b8cfdded21eb9dccdc4bbaef45ecfe2",
+    "assets/ASSETS.json": "585315eaab714efa5634a8345c8b72ea1e88fd2520b3ae5cdfd1019d08308aa2",
+    "assets/bomber.svg": "c7517fa4d627d2dcb0904406969293663e4b6df7734749c3d14a0eacf74f1587",
+    "assets/carrier.svg": "b7652cadc5a9142382eb24868ad103337e302c3e9e19d645e3a86bbf30561253",
+    "assets/fighter.svg": "6629205476c663064ae5abdb5def38791d8a2212495adf24759a1eadbf475e96",
+    "assets/fortress.svg": "80ec092a5169f9d054fe2d72e2d1b20f388c0647257fb4819787931857845d51",
+    "assets/gunship.svg": "2e225d9179a09f7427a6b8792eecbc40b653ffc2426313a7594b7de2b46db3f0",
+    "assets/jet.svg": "71b050c26c39165197a634dfb76985984076d2b59bc6da26b1204471efc54a2e",
+    "assets/ocean.svg": "4704ebc5577c92722c2ca9214ce044b7fcfbfe53d1bdae30aedbc816f8274ddb",
+    "assets/pickup.svg": "16ec4227fcdca878b7fd5e370791a3f555d0002e964144739a648445d48c6c39",
+    "assets/shield.svg": "d3b020e787e82e72974fa3515fe42a0107f4852845f7034198ff2bf53314f310"
+  }
+}

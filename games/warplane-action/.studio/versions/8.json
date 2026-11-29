@@ -1,0 +1,21 @@
+{
+  "number": 8,
+  "buildId": "26bc693c37ab",
+  "createdAt": "2026-11-28T16:53:21.078Z",
+  "note": "softer level scaling, wider boss-phase dodge",
+  "title": "Warplane Action",
+  "bytes": 827315,
+  "files": {
+    "game.js": "0a25de8a08bec813e64f5e1b7429d212ded77fed83ad4c1f2bc21762df6f8335",
+    "game.json": "fb11620bcca079a20ca71fb3941bf63c3236ff1858fbfa7f589d7c73c6ab0e72",
+    "assets/ASSETS.json": "737ba7c3bcd801a6e97073d0637f71540b07cfe21f975771df98af8d8fe6a145",
+    "assets/bomber.svg": "c68c0b096792dece2fc5d01e2ce4eba4635a1b472d27692942f1aeb0ae961a22",
+    "assets/carrier.svg": "6df86b8ead91b2fb11b1a7c5f671e7cdfba8d2444f28917c237d01700dc86d7f",
+    "assets/fighter.svg": "5b42c4236f1a7d25eb23c2795c71822953c07524af396f29586561697cd09053",
+    "assets/fortress.svg": "ea1d154e90395e564245900cd5e64210d40aa6694109c77ea5b214ddde8a66e1",
+    "assets/gunship.svg": "4af0af73312fdf16d0ac8dc2f9fe573090afae7376fb2da5eb9dae9f973f0716",
+    "assets/jet.svg": "a05275c25a3e492a09af4039c2bde0f53496e0fc3a040c6a300854512c4ffa0b",
+    "assets/pickup.svg": "23d12fcb4f3ee29fa8ce66b8111dd8d826dc06ea28e155e02a75be37f21948a4",
+    "assets/shield.svg": "844086fbf1c3db9204f54149e92eecdb0f906022e1956761fb90b0f51c0b2c4e"
+  }
+}

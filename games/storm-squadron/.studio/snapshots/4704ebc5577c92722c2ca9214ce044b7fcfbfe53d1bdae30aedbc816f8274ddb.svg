@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Seamless ocean tile: flat base + fully inset waves so tile edges never show -->
+  <rect width="512" height="512" fill="#1a6fa8"/>
+  <path d="M8 24 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.5"/>
+  <path d="M8 88 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#9fd2ea" stroke-width="4" fill="none" opacity="0.35"/>
+  <path d="M8 152 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.42"/>
+  <path d="M8 232 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#9fd2ea" stroke-width="4" fill="none" opacity="0.35"/>
+  <path d="M8 296 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.5"/>
+  <path d="M8 376 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#9fd2ea" stroke-width="4" fill="none" opacity="0.35"/>
+  <path d="M8 424 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#4f9fd0" stroke-width="4" fill="none" opacity="0.42"/>
+  <circle cx="60" cy="52" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="300" cy="120" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="140" cy="200" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="420" cy="270" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="90" cy="330" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="340" cy="400" r="3" fill="#ffffff" opacity="0.28"/>
+  <circle cx="230" cy="470" r="3" fill="#ffffff" opacity="0.28"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Heavy gunship, top view, nose DOWN. Wide delta with twin engine pods -->
+  <path d="M128 240 L14 128 L14 86 L108 84 L108 60 L148 60 L148 84 L242 86 L242 128 Z" fill="#3f444e"/>
+  <path d="M128 240 L70 132 L70 112 L186 112 L186 132 Z" fill="#4a505a"/>
+  <path d="M128 244 C120 226 114 200 114 164 L114 84 C114 56 120 36 128 20 C136 36 142 56 142 84 L142 164 C142 200 136 226 128 244 Z" fill="#8f3438"/>
+  <path d="M128 244 C125 236 122 226 120 214 L136 214 C134 226 131 236 128 244 Z" fill="#6e282c"/>
+  <ellipse cx="128" cy="196" rx="9" ry="22" fill="#ffb347" stroke="#5a2c10" stroke-width="3"/>
+  <circle cx="82" cy="106" r="17" fill="#2e333b"/>
+  <circle cx="82" cy="106" r="7" fill="#191c21"/>
+  <circle cx="174" cy="106" r="17" fill="#2e333b"/>
+  <circle cx="174" cy="106" r="7" fill="#191c21"/>
+  <rect x="102" y="60" width="52" height="14" rx="4" fill="#3d434c"/>
+  <path d="M118 120 L138 120 M118 160 L138 160" stroke="#4a505a" stroke-width="3" opacity="0.8"/>
+</svg>
