@@ -5,10 +5,10 @@
   "orientation": "portrait",
   "build": {
     "artifact": "/home/user/Game-/games/warplane-action/dist/index.html",
-    "buildId": "fb90d3604aae",
-    "bytes": 863802,
+    "buildId": "2d95dbcf8035",
+    "bytes": 871324,
     "title": "Warplane Action",
-    "builtAt": "2026-11-29T02:33:12.774Z"
+    "builtAt": "2026-12-11T15:45:53.005Z"
   },
   "slots": {
     "jet": {
@@ -146,6 +146,48 @@
   "jobs": [],
   "versions": [
     {
+      "number": 25,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:45:53.011Z",
+      "buildId": "2d95dbcf8035"
+    },
+    {
+      "number": 24,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:44:47.245Z",
+      "buildId": "c2cd77267092"
+    },
+    {
+      "number": 23,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:43:43.680Z",
+      "buildId": "0961ba49ee11"
+    },
+    {
+      "number": 22,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:43:18.234Z",
+      "buildId": "09d40c20d0d5"
+    },
+    {
+      "number": 21,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:42:04.556Z",
+      "buildId": "9b8493dfc168"
+    },
+    {
+      "number": 20,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:41:13.691Z",
+      "buildId": "8284a3b2215e"
+    },
+    {
+      "number": 19,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:38:22.919Z",
+      "buildId": "07e614a51aa1"
+    },
+    {
       "number": 18,
       "note": "Rebuilt",
       "createdAt": "2026-11-29T02:33:12.780Z",
@@ -192,50 +234,8 @@
       "note": "Rebuilt",
       "createdAt": "2026-11-28T18:39:15.729Z",
       "buildId": "1807455a4bce"
-    },
-    {
-      "number": 10,
-      "note": "glide rings, staged landing descent, hint HUD",
-      "createdAt": "2026-11-28T16:58:21.423Z",
-      "buildId": "a9bdec2eb8ce"
-    },
-    {
-      "number": 9,
-      "note": "fix autopilot list order",
-      "createdAt": "2026-11-28T16:54:48.134Z",
-      "buildId": "2eb785870806"
-    },
-    {
-      "number": 8,
-      "note": "softer level scaling, wider boss-phase dodge",
-      "createdAt": "2026-11-28T16:53:21.078Z",
-      "buildId": "26bc693c37ab"
-    },
-    {
-      "number": 7,
-      "note": "fix startNextLevel phase restore",
-      "createdAt": "2026-11-28T16:50:38.024Z",
-      "buildId": "546e0e5015f1"
-    },
-    {
-      "number": 6,
-      "note": "bullet dodge autopilot, LOW_END perf path",
-      "createdAt": "2026-11-28T16:46:43.825Z",
-      "buildId": "9bb7d88e95ec"
-    },
-    {
-      "number": 5,
-      "note": "SwiftShader low-end path (no shadows, pr1), combat altitude band, smarter autopilot",
-      "createdAt": "2026-11-28T16:44:13.355Z",
-      "buildId": "4c0f82b50506"
-    },
-    {
-      "number": 4,
-      "note": "fix flame ref + resilient loop",
-      "createdAt": "2026-11-28T16:41:24.568Z",
-      "buildId": "e9d35dfeee13"
     }
   ],
   "share": null,
-  "updatedAt": "2026-11-29T02:33:12.787Z"
+  "updatedAt": "2026-12-11T15:45:53.018Z"
 }

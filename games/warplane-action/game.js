@@ -79,9 +79,22 @@
   /* 2. RENDERER */
   var THREE = window.THREE;
   var renderer;
+  // detect software GL BEFORE creating the renderer so MSAA can be enabled only on real GPUs
+  var LOW_END = false;
+  try {
+    var probeCv = document.createElement('canvas');
+    var probeGl = probeCv.getContext('webgl2') || probeCv.getContext('webgl');
+    if (probeGl) {
+      var dbgExt = probeGl.getExtension('WEBGL_debug_renderer_info');
+      var gpuName = dbgExt ? String(probeGl.getParameter(dbgExt.UNMASKED_RENDERER_WEBGL)) : '';
+      LOW_END = /swiftshader|llvmpipe|softpipe|software/i.test(gpuName);
+      var loseCtx = probeGl.getExtension('WEBGL_lose_context');
+      if (loseCtx) loseCtx.loseContext();
+    }
+  } catch (e) { LOW_END = false; }
   try {
     if (!THREE) throw new Error('the three.js runtime is missing');
-    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !LOW_END, alpha: true, powerPreference: 'high-performance' });
   } catch (error) {
     var note = document.createElement('div');
     note.textContent = 'This game needs WebGL, which is not available here (' + (error && error.message || error) + ').';
@@ -91,16 +104,9 @@
     window.__gameState = function () { return { phase: 'error', score: 0, renderer: 'none' }; };
     return;
   }
-  var LOW_END = false;
-  try {
-    var glCtx = renderer.getContext();
-    var dbgExt = glCtx.getExtension('WEBGL_debug_renderer_info');
-    var gpuName = dbgExt ? String(glCtx.getParameter(dbgExt.UNMASKED_RENDERER_WEBGL)) : '';
-    LOW_END = /swiftshader|llvmpipe|softpipe|software/i.test(gpuName);
-  } catch (e) { LOW_END = false; }
   renderer.setPixelRatio(LOW_END ? 0.75 : Math.min(2, window.devicePixelRatio || 1));
   renderer.toneMapping = LOW_END ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = !LOW_END;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0x000000, 0);
@@ -108,6 +114,16 @@
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(R.palette.fogDay, 120, 1400);
   var camera = new THREE.PerspectiveCamera(58, 1, 0.5, 4200);
+  // crisp rendering at any window size / orientation (was: never resized → stretched blur)
+  function applySize() {
+    var w = Math.max(1, window.innerWidth || 1), h = Math.max(1, window.innerHeight || 1);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', applySize);
+  window.addEventListener('orientationchange', function () { setTimeout(applySize, 80); });
+  applySize();
 
   /* 3. HELPERS */
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -344,7 +360,113 @@
   }
 
   /* Build one jet; forward = -Z. Returns Group with userData.flame. */
-  function buildJet(m) {
+  /* Open-source CC0 fighter jet models — embedded by postbuild from jet-models.js
+   * (see models/ATTRIBUTION.md: CC0 ysflight pack via OpenGameArt/open-skies). */
+  var MODEL_BY_KEY = {
+    f14: 'tomcat', f15: 'tomcat', fa18: 'tomcat', f22: 'tomcat', f35: 'tomcat',
+    a10: 'tomcat', mig29: 'tomcat', su27: 'tomcat', su35: 'tomcat', su57: 'tomcat',
+    f16: 'sabre',
+    typhoon: 'typhoon', rafale: 'typhoon', gripen: 'typhoon', mirage: 'typhoon', j20: 'typhoon'
+  };
+  function b64ToU8(b64) {
+    var bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function b64ToF32(b64) { var u = b64ToU8(b64); return new Float32Array(u.buffer, 0, u.byteLength >> 2); }
+  function buildModelJet(m, jetKey) {
+    var D = window.__WPA_JET_MODELS;
+    var fam = MODEL_BY_KEY[jetKey || m.key] || null;
+    var F = D && fam ? D[fam] : null;
+    if (!F) return null;
+    try {
+      var mats = F.materials.map(function (mm) {
+        var mt = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(mm.color[0], mm.color[1], mm.color[2]),
+          metalness: mm.metal * 0.8, roughness: Math.max(0.25, mm.rough * 0.75),
+          envMapIntensity: 1.2
+        });
+        if (mm.color[3] < 0.999) { mt.transparent = true; mt.opacity = mm.color[3]; }
+        return mt;
+      });
+      function buildNode(nd) {
+        var obj = new THREE.Object3D();
+        if (nd.t) obj.position.set(nd.t[0], nd.t[1], nd.t[2]);
+        if (nd.r) obj.quaternion.set(nd.r[0], nd.r[1], nd.r[2], nd.r[3]);
+        if (nd.s) obj.scale.set(nd.s[0], nd.s[1], nd.s[2]);
+        if (nd.mesh != null && F.meshes[nd.mesh]) {
+          F.meshes[nd.mesh].forEach(function (pr) {
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(b64ToF32(pr.pos), 3));
+            if (pr.norm) geo.setAttribute('normal', new THREE.BufferAttribute(b64ToF32(pr.norm), 3));
+            if (pr.uv) geo.setAttribute('uv', new THREE.BufferAttribute(b64ToF32(pr.uv), 2));
+            if (pr.idx) {
+              var ib = b64ToU8(pr.idx);
+              geo.setIndex(new THREE.BufferAttribute(
+                pr.idxType === 5125 ? new Uint32Array(ib.buffer, 0, ib.byteLength >> 2)
+                                    : new Uint16Array(ib.buffer, 0, ib.byteLength >> 1), 1));
+            } else if (!pr.norm) geo.computeVertexNormals();
+            var mesh = new THREE.Mesh(geo, mats[pr.mat] || mats[0]);
+            mesh.castShadow = true; mesh.receiveShadow = true;
+            obj.add(mesh);
+          });
+        }
+        nd.children.forEach(function (ci) { obj.add(buildNode(F.nodes[ci])); });
+        return obj;
+      }
+      var model = buildNode(F.nodes[F.root]);
+      var bbox = new THREE.Box3().setFromObject(model);
+      var ctr = bbox.getCenter(new THREE.Vector3());
+      var sz = bbox.getSize(new THREE.Vector3());
+      var scale = m.len / Math.max(sz.z, 0.001);
+      var holder = new THREE.Group();
+      model.position.sub(ctr);
+      holder.add(model);
+      holder.scale.setScalar(scale);
+      var pivot = new THREE.Group();
+      pivot.add(holder);
+      pivot.rotation.y = Math.PI; // glTF nose +Z → game forward -Z
+      // afterburner flame — same contract as the procedural jet (userData.flame)
+      var exZ = m.len * 0.5;
+      var flame = new THREE.Group();
+      var fm = new THREE.MeshStandardMaterial({ color: '#ffb347', emissive: '#ff7b1c', emissiveIntensity: 2.2, transparent: true, opacity: 0.9, roughness: 1 });
+      var f1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.6, 7), fm);
+      f1.rotation.x = -Math.PI / 2; f1.position.z = exZ + 1.5;
+      flame.add(f1);
+      if (m.eng === 2) {
+        var f2 = f1.clone(); f2.position.x = -0.75;
+        var f3 = f1.clone(); f3.position.x = 0.75;
+        flame.add(f2); flame.add(f3);
+        f1.position.x = 0;
+      }
+      flame.visible = false;
+      pivot.add(flame);
+      pivot.userData.flame = flame;
+      return pivot;
+    } catch (e) {
+      window.__WPA_LAST_MODEL_ERR = String(e && e.stack || e);
+      return null; // fall back to procedural build
+    }
+  }
+
+  window.__WPA_DEBUG = {
+    fam: function (key) { return MODEL_BY_KEY[key] || '-'; },
+    model: function (key) {
+      var j = JET_BY_KEY[key];
+      try {
+        var D = window.__WPA_JET_MODELS;
+        var g = buildModelJet(j.m, key);
+        if (!g) return 'NULL fam=' + (window.__WPA_DEBUG.fam(key)) + ' D=' + (!!D) + ' err=' + (window.__WPA_LAST_MODEL_ERR || '-');
+        var meshes = 0; g.traverse(function (n) { if (n.isMesh) meshes++; });
+        var bb = new THREE.Box3().setFromObject(g);
+        var sz = bb.getSize(new THREE.Vector3());
+        return 'OK meshes=' + meshes + ' size=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1);
+      } catch (e) { return 'THROW: ' + (e && e.message || e); }
+    }
+  };
+  function buildJet(m, jetKey) {
+    var viaModel = buildModelJet(m, jetKey);
+    if (viaModel) return viaModel;
     var g = new THREE.Group();
     var body = mat(m.c1), dark = mat(m.c2), nat = mat(m.nat);
     var L = m.len, S = m.span;
@@ -447,11 +569,11 @@
 
   /* Slot preview models (host contract) */
   var FACTORIES = {
-    jet: function () { return buildJet(JET_BY_KEY.f16.m); },
-    fighter: function () { return buildJet(JET_BY_KEY.mig29.m); },
-    gunship: function () { return buildJet(JET_BY_KEY.a10.m); },
-    bomber: function () { return buildJet(JET_BY_KEY.su35.m); },
-    fortress: function () { return buildJet(JET_BY_KEY.f14.m); },
+    jet: function () { return buildJet(JET_BY_KEY.f16.m, 'f16'); },
+    fighter: function () { return buildJet(JET_BY_KEY.mig29.m, 'mig29'); },
+    gunship: function () { return buildJet(JET_BY_KEY.a10.m, 'a10'); },
+    bomber: function () { return buildJet(JET_BY_KEY.su35.m, 'su35'); },
+    fortress: function () { return buildJet(JET_BY_KEY.f14.m, 'f14'); },
     pickup: function () {
       var g = new THREE.Group();
       g.add(box(2.4, 2.4, 2.4, mat('#6f7681'), 0, 0, 0));
@@ -491,12 +613,40 @@
   }));
   sunSprite.scale.setScalar(260);
   scene.add(sunSprite);
+  // procedural IBL (PMREM sky + sun ball) → realistic PBR reflections on jets & water
+  if (!LOW_END) {
+    try {
+      var pmremGen = new THREE.PMREMGenerator(renderer);
+      var envScene2 = new THREE.Scene();
+      var envMat2 = new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false,
+        uniforms: {
+          uTop: { value: new THREE.Color('#4f8fd4') },
+          uMid: { value: new THREE.Color('#dcebf7') },
+          uBot: { value: new THREE.Color('#3f4a3c') }
+        },
+        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: 'uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBot; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(uMid, uTop, pow(h, 0.55)) : mix(uMid, uBot, pow(-h, 0.45)); gl_FragColor = vec4(c, 1.0); }'
+      });
+      envScene2.add(new THREE.Mesh(new THREE.SphereGeometry(60, 24, 16), envMat2));
+      var sunBall2 = new THREE.Mesh(new THREE.SphereGeometry(3.2, 12, 8),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 15, 13) }));
+      sunBall2.position.copy(SUN_DIR).multiplyScalar(45);
+      envScene2.add(sunBall2);
+      scene.environment = pmremGen.fromScene(envScene2, 0.035).texture;
+      pmremGen.dispose();
+      envMat2.dispose();
+    } catch (e) { scene.environment = null; }
+  }
 
   var hemi = new THREE.HemisphereLight('#cfe4ff', '#3c4a3a', 1.05);
   scene.add(hemi);
   var sun = new THREE.DirectionalLight('#fff2dd', 1.6);
   sun.position.set(320, 520, 180);
   sun.castShadow = !LOW_END;
+  var fill = new THREE.DirectionalLight('#bcd2ff', 0.35); // cool fill for depth (key+fill rig)
+  fill.position.set(-300, 240, -260);
+  scene.add(fill);
   if (sun.shadow) {
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 50; sun.shadow.camera.far = 1600;
@@ -573,7 +723,7 @@
   function addWater(colorHex, amp, yOff) {
     var geo = new THREE.PlaneGeometry(5200, 5200, 56, 56);
     geo.rotateX(-Math.PI / 2);
-    var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.55, flatShading: true, transparent: true, opacity: 0.94 }));
+    var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.7, flatShading: true, transparent: true, opacity: 0.94 }));
     mesh.position.y = yOff || 0;
     mesh.receiveShadow = true;
     worldGroup.add(mesh);
@@ -844,7 +994,7 @@
 
   function makeCraft(jet, opts) {
     opts = opts || {};
-    var node = buildJet(jet.m);
+    var node = buildJet(jet.m, jet.key);
     node.traverse(function (n) { if (n.isMesh) { n.castShadow = !LOW_END; } });
     scene.add(node);
     var c = {
@@ -1165,7 +1315,8 @@
     if (thumbCache[jetKey]) return thumbCache[jetKey];
     try {
       if (!thumbRenderer) {
-        thumbRenderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+        thumbRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
         thumbRenderer.setSize(200, 150, false);
         thumbRenderer.setClearColor(0x0a1522, 1);
       }
@@ -1174,7 +1325,7 @@
       var key = new THREE.DirectionalLight('#ffe2c4', 2.0);
       key.position.set(-4, 6, 5);
       st.add(key);
-      var model = buildJet(JET_BY_KEY[jetKey].m);
+      var model = buildJet(JET_BY_KEY[jetKey].m, jetKey);
       st.add(model);
       var box3 = new THREE.Box3().setFromObject(model);
       var center = box3.getCenter(new V3()), extent = box3.getSize(new V3());
@@ -2009,7 +2160,8 @@
     fpsAcc += 1 / dt; fpsN++;
     if (fpsN >= 30) { fps = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0; }
     // adaptive quality
-    if (fps < 26 && renderer.getPixelRatio() > 0.6) renderer.setPixelRatio(0.6);
+    var prFloor = LOW_END ? 0.75 : 1;
+    if (fps < 24 && renderer.getPixelRatio() > prFloor) renderer.setPixelRatio(prFloor);
 
     try {
       resolveInput(now);
