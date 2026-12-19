@@ -657,6 +657,34 @@
     fam: function (key) { return MODEL_BY_KEY[key] || '-'; },
     extra: function () { return Object.keys(extraModels).join(',') || '-'; },
     extraErr: function () { return (window.__WPA_EXTRA_ERR || []).join(' | ') || '-'; },
+    siteFace: function () {
+      if (!player) return '-';
+      return sites.map(function (st) {
+        var th = st.node.rotation.y;
+        var fx = -Math.sin(th), fz = -Math.cos(th);
+        var dx = player.pos.x - st.pos.x, dz = player.pos.z - st.pos.z;
+        var L = Math.hypot(dx, dz) || 1;
+        return st.type + ':' + ((fx * dx + fz * dz) / L).toFixed(2);
+      }).join(' ') || '-';
+    },
+    enemyPos: function () { return enemies.map(function (e) { return Math.round(e.pos.x) + ',' + Math.round(e.pos.y) + ',' + Math.round(e.pos.z); }).join(' ') || '-'; },
+    nextWave: function () { if (phase === 'playing') { if (wave >= R.waveCount) return 'last'; wave++; startWave(); return 'wave ' + wave; } return 'phase=' + phase; },
+    state: function () {
+      var g = player ? groundHeight(player.pos.x, player.pos.z) : null;
+      var inB = 0;
+      if (player) for (var i = 0; i < buildings.length; i++) {
+        var b = buildings[i];
+        if (Math.abs(player.pos.x - b.x) < b.w && Math.abs(player.pos.z - b.z) < b.d && player.pos.y < b.h) inB++;
+      }
+      var water = sites.filter(function (st) { return groundHeight(st.pos.x, st.pos.z) < -0.5; }).length;
+      return JSON.stringify({
+        wave: wave, biome: biome.key, hp: player ? Math.round(player.hp) : null,
+        y: player ? Math.round(player.pos.y) : null, ground: g !== null ? Math.round(g) : null,
+        insideBuilding: inB, sitesOnWater: water, sites: sites.length,
+        thr: player ? player.throttle.toFixed(2) : null,
+        lock: player && player.lockTarget ? (player.lockTarget.jet ? player.lockTarget.jet.key : 'site') : null
+      });
+    },
     tp: function (x, y, z, yaw) { if (player) { player.pos.set(x, y, z); if (yaw != null) { player.yaw = yaw; player.pitch = 0.05; player.roll = 0; } } },
     sitePos: function () { return sites.map(function (st) { return Math.round(st.pos.x) + ',' + Math.round(st.pos.z); }).join(' ') || '-'; },
     props: function () { var n = []; worldGroup.traverse(function (o) { if (o.userData && o.userData.extraProp) n.push(o.userData.extraProp); }); return n.join(',') || '-'; },
@@ -1110,7 +1138,7 @@
     for (var i = 0; i < n; i++) {
       var m = fxPool.filter(function (f) { return !f.alive; })[0];
       if (!m) {
-        if (fxPool.length > 160) continue;
+        if (fxPool.length > 520) continue;
         m = { mesh: new THREE.Mesh(sparkGeo, fxMat(color, false)), alive: false, vel: new V3() };
         m.mesh.visible = false;
         scene.add(m.mesh);
@@ -1229,7 +1257,7 @@
       yaw: opts.yaw || 0, pitch: 0, roll: 0,
       throttle: 0.8, hp: jet.hp, maxHp: jet.hp, alive: true,
       gunCd: 0, missileCd: 0, flareCd: 0, flareT: 0,
-      lockTarget: null, lockT: 0, ammoGun: opts.isPlayer ? R.gunAmmo : Infinity,
+      lockTarget: null, lockT: 0, lockManual: false, ammoGun: opts.isPlayer ? R.gunAmmo : Infinity,
       ammoAam: opts.isPlayer ? R.aamCount : 4,
       ammoSead: opts.isPlayer ? R.seadCount : 0,
       ai: { state: 'pursue', t: rr(0, 2), burst: 0, flarePanic: 0 },
@@ -1386,10 +1414,11 @@
   var auto = { enabled: false, stamp: 0, pitch: 0, roll: 0, yaw: 0, throttle: 0, gun: false, missile: false, sead: false, flare: false, highG: false };
   var keys = {};
   function readKeys() {
-    manual.pitch = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
+    manual.pitch = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
     manual.roll = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
     manual.yaw = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
-    manual.throttle = (keys.ShiftLeft || keys.ShiftRight ? 1 : 0) - (keys.ControlLeft || keys.ControlRight ? 1 : 0);
+    // W/S = throttle (sesuai hint HUD, ala Ace Combat PC); panah atas/bawah = pitch
+    manual.throttle = (keys.KeyW || keys.ShiftLeft || keys.ShiftRight ? 1 : 0) - (keys.KeyS || keys.ControlLeft || keys.ControlRight ? 1 : 0);
     manual.gun = !!keys.Space;
     manual.missile = !!keys.KeyX;
     manual.sead = !!keys.KeyC;
@@ -1438,6 +1467,7 @@
       '.wpa-lockdot.ready{border-color:#ff5f4d;animation:wpaBlink .4s infinite}',
       '@keyframes wpaBlink{50%{opacity:.4}}',
       '.wpa-warn{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#ff5f4d;text-shadow:0 0 10px #000;display:none;letter-spacing:3px}',
+      '.wpa-stall{position:absolute;left:50%;top:37%;transform:translateX(-50%);font-size:17px;font-weight:900;color:#ffd24a;text-shadow:0 0 8px #000;display:none;letter-spacing:2px}',
       '.wpa-thr{position:absolute;right:176px;bottom:12px;width:16px;height:132px;background:rgba(4,14,24,.7);border:1px solid rgba(140,200,255,.4);border-radius:4px;overflow:hidden}',
       '.wpa-thrfill{position:absolute;bottom:0;left:0;right:0;height:60%;background:linear-gradient(180deg,#ffb347,#ff7b1c)}',
       '.wpa-vign{position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(255,40,20,0);transition:box-shadow .2s}',
@@ -1508,6 +1538,7 @@
       '</div>',
       '<div class="wpa-cross"></div><div class="wpa-lockdot" id="wpa-lockdot"></div>',
       '<div class="wpa-warn" id="wpa-warn">⚠ MISSILE</div>',
+      '<div class=\"wpa-stall\" id=\"wpa-stall\">\u26a0 STALL \u2014 TURUNKAN MUKA, TAMBAH GAS</div>',
       '<div class="wpa-vign" id="wpa-vign"></div>',
       '<div class="wpa-hint" id="wpa-hint"></div>',
       '<div id="wpa-stickzone"><div id="wpa-stickbase"></div><div id="wpa-stickknob"></div></div>',
@@ -1652,6 +1683,19 @@
   function startWave() {
     var b = waveBiome();
     buildBiome(b.key);
+    // wave-transition safety: new biome terrain/buildings must not swallow the player
+    if (player && player.alive) {
+      var pg = groundHeight(player.pos.x, player.pos.z);
+      if (player.pos.y < pg + 55) { player.pos.y = pg + 55; if (player.vel && player.vel.y < 0) player.vel.y = 0; }
+      for (var pb = 0; pb < buildings.length; pb++) {
+        var pbd = buildings[pb];
+        if (Math.abs(player.pos.x - pbd.x) < pbd.w + 8 && Math.abs(player.pos.z - pbd.z) < pbd.d + 8 && player.pos.y < pbd.h + 20) {
+          player.pos.y = pbd.h + 20;
+          if (player.vel && player.vel.y < 0) player.vel.y = 0;
+        }
+      }
+      if (player.node) player.node.position.copy(player.pos);
+    }
     waveDelay = 0;
     // sites are rebuilt with the biome — drop leftovers from the previous wave
     sites.forEach(function (s2) { scene.remove(s2.node); });
@@ -1665,37 +1709,47 @@
       var ej = pool[Math.floor(rnd() * pool.length)] || JETS[7];
       var ang = rr(-Math.PI, Math.PI);
       var dist = rr(500, 1100);
-      var e = makeCraft(ej, {
-        x: player.pos.x + Math.sin(ang) * dist,
-        y: clamp(player.pos.y + rr(-80, 120), 80, 420),
-        z: player.pos.z + Math.cos(ang) * dist,
-        yaw: ang // nose = (-sin,-cos) aims back at the player
-      });
+      var ex = player.pos.x + Math.sin(ang) * dist;
+      var ez = player.pos.z + Math.cos(ang) * dist;
+      var ey = clamp(player.pos.y + rr(-80, 120), 80, 420);
+      ey = Math.max(ey, groundHeight(ex, ez) + 70); // never spawn inside terrain
+      for (var eb = 0; eb < buildings.length; eb++) {
+        var ebd = buildings[eb];
+        if (Math.abs(ex - ebd.x) < ebd.w + 20 && Math.abs(ez - ebd.z) < ebd.d + 20 && ey < ebd.h + 40) ey = ebd.h + 40;
+      }
+      var e = makeCraft(ej, { x: ex, y: Math.min(ey, 470), z: ez, yaw: ang });
       e.missileCd = rr(2.5, 6); // stagger the first enemy volleys
       e.hp = Math.round(e.hp * (1 + (wave - 1) * 0.1));
       e.maxHp = e.hp;
       enemies.push(e);
     }
-    // sites around player
-    for (var a = 0; a < Math.min(R.aaaCount + Math.floor(wave / 2), R.combat.siteCapAaa); a++) {
-      var sa = rr(-Math.PI, Math.PI), sd = rr(400, 1000);
-      buildSite('aaa', player.pos.x + Math.sin(sa) * sd, player.pos.z + Math.cos(sa) * sd);
+    // sites around player — land only (never floating on ocean/lakes)
+    function spawnSites(type, cnt, minD, maxD) {
+      var made = 0;
+      for (var t = 0; t < cnt * 20 && made < cnt; t++) {
+        var sa = rr(-Math.PI, Math.PI), sd = rr(minD, maxD);
+        var sx = player.pos.x + Math.sin(sa) * sd, sz = player.pos.z + Math.cos(sa) * sd;
+        if (groundHeight(sx, sz) < -0.5) continue;
+        buildSite(type, sx, sz);
+        made++;
+      }
     }
-    for (var s2 = 0; s2 < Math.min(R.samCount + Math.floor((wave - 1) / 2), R.combat.siteCapSam); s2++) {
-      var sma = rr(-Math.PI, Math.PI), smd = rr(500, 1200);
-      buildSite('sam', player.pos.x + Math.sin(sma) * smd, player.pos.z + Math.cos(sma) * smd);
-    }
+    spawnSites('aaa', Math.min(R.aaaCount + Math.floor(wave / 2), R.combat.siteCapAaa), 400, 1000);
+    spawnSites('sam', Math.min(R.samCount + Math.floor((wave - 1) / 2), R.combat.siteCapSam), 500, 1200);
     // FINAL WAVE: enemy ACE (boss-class per GDD balance: HP 150-400)
     if (wave >= R.waveCount) {
       var elites = ['f22', 'su57', 'j20', 'typhoon', 'rafale'];
       var aceJet = JET_BY_KEY[elites[Math.floor(rnd() * elites.length)]] || JETS[0];
       var aA = rr(-Math.PI, Math.PI), aD = rr(700, 1100);
-      var ace = makeCraft(aceJet, {
-        x: player.pos.x + Math.sin(aA) * aD,
-        y: clamp(player.pos.y + rr(60, 160), 120, 420),
-        z: player.pos.z + Math.cos(aA) * aD,
-        yaw: aA
-      });
+      var ax = player.pos.x + Math.sin(aA) * aD;
+      var az = player.pos.z + Math.cos(aA) * aD;
+      var ay = clamp(player.pos.y + rr(60, 160), 120, 420);
+      ay = Math.max(ay, groundHeight(ax, az) + 80);
+      for (var ab = 0; ab < buildings.length; ab++) {
+        var abd = buildings[ab];
+        if (Math.abs(ax - abd.x) < abd.w + 20 && Math.abs(az - abd.z) < abd.d + 20 && ay < abd.h + 40) ay = abd.h + 40;
+      }
+      var ace = makeCraft(aceJet, { x: ax, y: Math.min(ay, 470), z: az, yaw: aA });
       ace.hp = R.combat.aceHp; ace.maxHp = R.combat.aceHp;
       ace.isAce = true; ace.missileCd = 3;
       enemies.push(ace);
@@ -1923,23 +1977,50 @@
 
   function updateLock(dt) {
     var p = player;
-    if (!p || !p.alive) { el('wpa-lockdot').style.display = 'none'; return; }
+    if (!p || !p.alive) {
+      el('wpa-lockdot').style.display = 'none';
+      var lt0 = el('wpa-locktxt');
+      if (lt0) { lt0.textContent = '\u2014'; lt0.classList.remove('ready'); }
+      return;
+    }
+    // manual target cycle (T / TGT): pilih musuh berikutnya dalam konas lebar
+    if (inpNow.target) {
+      var cyc = [];
+      craftBasis(p, _bas);
+      for (var ci = 0; ci < enemies.length; ci++) {
+        var ce = enemies[ci];
+        if (!ce.alive) continue;
+        _t1.copy(ce.pos).sub(p.pos);
+        var cdx = _t1.length();
+        if (cdx > R.aaRange * 1.4 || cdx < 40) continue;
+        _t1.multiplyScalar(1 / cdx);
+        if (_t1.dot(_bas.nose) < 0.55) continue;
+        cyc.push(ce);
+      }
+      if (cyc.length) {
+        cyc.sort(function (a, b) { return a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos); });
+        var curI = cyc.indexOf(p.lockTarget);
+        var nxt = cyc[(curI + 1) % cyc.length];
+        if (nxt !== p.lockTarget) { p.lockTarget = nxt; p.lockT = 0; p.lockManual = true; sfx.lock(); }
+      }
+    }
     // keep or acquire lock on AAM target
     var t = p.lockTarget;
     if (t && (!t.alive || (t.hp !== undefined && t.hp <= 0))) { t = null; p.lockT = 0; }
     if (!t) {
       t = acquireLock(p, false);
-      if (t !== p.lockTarget) { p.lockT = 0; p.lockTarget = t; if (t) sfx.lock(); }
+      if (t !== p.lockTarget) { p.lockT = 0; p.lockTarget = t; p.lockManual = false; if (t) sfx.lock(); }
     } else {
       // validate still in cone
       craftBasis(p, _bas);
       _t1.copy(t.pos).sub(p.pos);
       var d = _t1.length();
       _t1.multiplyScalar(1 / Math.max(0.001, d));
-      if (_t1.dot(_bas.nose) < 0.9 || d > R.aaRange * 1.4 || d < 40) {
-        p.lockTarget = null; p.lockT = 0;
+      var cone = p.lockManual ? 0.55 : 0.9; // target manual (T) lebih toleran
+      if (_t1.dot(_bas.nose) < cone || d > R.aaRange * 1.4 || d < 40) {
+        p.lockTarget = null; p.lockT = 0; p.lockManual = false;
         var nt = acquireLock(p, false);
-        if (nt) { p.lockTarget = nt; }
+        if (nt) { p.lockTarget = nt; p.lockManual = false; }
       }
     }
     if (p.lockTarget) {
@@ -2008,6 +2089,14 @@
       aim.y = Math.max(aim.y, 0.55);
       e.ai.flarePanic = 0; // no break-turn near ground
     }
+    // city building avoidance (musuh jangan menabrak gedung)
+    for (var eb2 = 0; eb2 < buildings.length; eb2++) {
+      var ebd2 = buildings[eb2];
+      if (Math.abs(e.pos.x - ebd2.x) < ebd2.w + 50 && Math.abs(e.pos.z - ebd2.z) < ebd2.d + 50 && e.pos.y < ebd2.h + 60) {
+        aim.y = Math.max(aim.y, 0.7);
+        break;
+      }
+    }
 
     // steer: compute yaw/pitch errors
     var dYaw = wrapPi(Math.atan2(-aim.x, -aim.z) - e.yaw);
@@ -2072,7 +2161,7 @@
           if ((s.burstT || 0) <= 0) {
             s.burstT = 0.09;
             s.burst--;
-            var dir = _t2.copy(p.pos).addScaledVector(p.vel, d / 320).sub(s.pos).normalize();
+            var dir = _t2.copy(p.pos).addScaledVector(p.vel, d / R.combat.aaaSpeed).sub(s.pos).normalize();
             dir.x += rr(-0.03, 0.03); dir.y += rr(-0.02, 0.03); dir.z += rr(-0.03, 0.03);
             dir.normalize();
             spawnBullet(_t3.copy(s.pos).addScaledVector(dir, 6), dir, R.combat.aaaSpeed, R.aaaDamage, false, 'aaa');
@@ -2080,7 +2169,7 @@
           s.burstT -= dt;
         } else s.burstT = 0;
         // face player
-        s.node.rotation.y = Math.atan2(p.pos.x - s.pos.x, p.pos.z - s.pos.z);
+        s.node.rotation.y = Math.atan2(-(p.pos.x - s.pos.x), -(p.pos.z - s.pos.z));
       } else { // SAM
         if (d < R.combat.samRange && d > 140 && p.pos.y > 30) {
           s.lockT += dt;
@@ -2095,7 +2184,7 @@
             });
           }
         } else s.lockT = Math.max(0, s.lockT - dt);
-        s.node.rotation.y = Math.atan2(p.pos.x - s.pos.x, p.pos.z - s.pos.z);
+        s.node.rotation.y = Math.atan2(-(p.pos.x - s.pos.x), -(p.pos.z - s.pos.z));
       }
       if (s.hitFlash > 0) { s.hitFlash -= dt; }
     }
@@ -2106,11 +2195,15 @@
     for (var i = missiles.length - 1; i >= 0; i--) {
       var m = missiles[i];
       m.life -= dt;
-      if (m.life <= 0) { spawnBurst(m.pos, '#9a9a9a', 3, 8, 1.4, 0.7, -4); removeMissile(m); missiles.splice(i, 1); continue; }
+      if (m.life <= 0) {
+        if (!m.fromPlayer && m.target === player && player && player.alive && hintT <= 0) showHint('MISSILE EVADED \u2713');
+        spawnBurst(m.pos, '#9a9a9a', 3, 8, 1.4, 0.7, -4); removeMissile(m); missiles.splice(i, 1); continue;
+      }
       // flare decoy: player flares defeat IR missiles
       if (m.ir && !m.fromPlayer && player && player.alive && m.target === player && player.flareT > 0) {
         if (rnd() < dt * 4.5) {
           m.target = null; // seduced
+          if (hintT <= 0) showHint('MISSILE EVADED \u2713');
           m.dir.x += rr(-0.6, 0.6); m.dir.y += rr(-0.3, 0.5); m.dir.z += rr(-0.6, 0.6);
           m.dir.normalize();
           spawnBurst(m.pos, '#ffe9a8', 4, 12, 1.2, 0.7, -6);
@@ -2137,6 +2230,8 @@
         m.speed = Math.min(m.speed + 40 * dt, R.missileSpeed * 0.8);
       }
       m.pos.addScaledVector(m.dir, m.speed * dt);
+      m.smokeT -= dt;
+      if (m.smokeT <= 0) { m.smokeT = 0.07; spawnBurst(m.pos, '#cfd6de', 1, 0.5, 0.5, 0.55, -1.2); }
       m.mesh.position.copy(m.pos);
       m.mesh.lookAt(_t2.copy(m.pos).add(m.dir));
       // proximity hit
@@ -2178,6 +2273,7 @@
       }
       // ground crash
       if (m.pos.y < groundHeight(m.pos.x, m.pos.z)) {
+        if (!m.fromPlayer && m.target === player && player && player.alive && hintT <= 0) showHint('MISSILE EVADED \u2713');
         spawnBurst(m.pos, '#8a7a5a', 6, 22, 2, 0.9, 4);
         removeMissile(m);
         missiles.splice(i, 1);
@@ -2288,6 +2384,7 @@
       el('wpa-ammoSead').textContent = player.ammoSead;
       el('wpa-thrfill').style.height = Math.round(player.throttle * 100) + '%';
       el('wpa-flarefill').style.width = Math.round(clamp(1 - player.flareCd / R.flareCooldown, 0, 1) * 100) + '%';
+      el('wpa-stall').style.display = player.alive && player.vel.length() < R.physics.stallSpeed ? 'block' : 'none';
     }
     el('wpa-score').textContent = score;
     // damage vignette
@@ -2347,7 +2444,7 @@
     var base = {
       pitch: manual.pitch, roll: manual.roll, yaw: manual.yaw,
       highG: manual.highG, gun: manual.gun, missile: manual.missile,
-      sead: manual.sead, flare: manual.flare
+      sead: manual.sead, flare: manual.flare, target: false
     };
     // touch stick
     if (stick.active) {
@@ -2373,6 +2470,8 @@
     base.missile = base.missile && !prevMissileBtn;
     base.sead = base.sead && !prevSeadBtn;
     base.flare = base.flare && !prevFlareBtn;
+    base.target = manual.target && !prevTargetBtn;
+    prevTargetBtn = !!manual.target;
     prevMissileBtn = !!(manual.missile || (auto.enabled && now - auto.stamp < 700 && auto.missile));
     prevSeadBtn = !!(manual.sead || (auto.enabled && now - auto.stamp < 700 && auto.sead));
     prevFlareBtn = !!(manual.flare || (auto.enabled && now - auto.stamp < 700 && auto.flare));
@@ -2529,7 +2628,7 @@
     }
     el('wpa-hint').textContent = isCoarse
       ? 'Stick kiri = pitch/roll · tombol kanan: GUN / AAM / FLARE / Hi-G'
-      : '↑↓↓ pitch · ←→ roll · Q/E rudder · W/S throttle · Space gun · X AAM · C SEAD · F flare · G Hi-G';
+      : '↑↓ pitch · ←→ roll · Q/E rudder · W/S throttle (Shift/Ctrl juga) · Space gun · X AAM · C SEAD · F flare · G Hi-G';
   })();
 
   /* 17. HOST CONTRACT: renders, state, autoplay */

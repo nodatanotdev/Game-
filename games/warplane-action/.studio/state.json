@@ -5,10 +5,10 @@
   "orientation": "portrait",
   "build": {
     "artifact": "/home/user/Game-/games/warplane-action/dist/index.html",
-    "buildId": "601b52d25885",
-    "bytes": 882346,
+    "buildId": "4c27442156e3",
+    "bytes": 887970,
     "title": "Warplane Action",
-    "builtAt": "2026-12-13T04:39:26.755Z"
+    "builtAt": "2026-12-19T08:11:39.847Z"
   },
   "slots": {
     "jet": {
@@ -146,6 +146,24 @@
   "jobs": [],
   "versions": [
     {
+      "number": 36,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-19T08:11:39.853Z",
+      "buildId": "4c27442156e3"
+    },
+    {
+      "number": 35,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-19T08:09:22.714Z",
+      "buildId": "f28c6ad5fb27"
+    },
+    {
+      "number": 34,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-19T08:07:52.095Z",
+      "buildId": "8dd74f43b9b7"
+    },
+    {
       "number": 33,
       "note": "Rebuilt",
       "createdAt": "2026-12-13T04:39:26.761Z",
@@ -216,26 +234,8 @@
       "note": "Rebuilt",
       "createdAt": "2026-12-11T15:43:18.234Z",
       "buildId": "09d40c20d0d5"
-    },
-    {
-      "number": 21,
-      "note": "Rebuilt",
-      "createdAt": "2026-12-11T15:42:04.556Z",
-      "buildId": "9b8493dfc168"
-    },
-    {
-      "number": 20,
-      "note": "Rebuilt",
-      "createdAt": "2026-12-11T15:41:13.691Z",
-      "buildId": "8284a3b2215e"
-    },
-    {
-      "number": 19,
-      "note": "Rebuilt",
-      "createdAt": "2026-12-11T15:38:22.919Z",
-      "buildId": "07e614a51aa1"
     }
   ],
   "share": null,
-  "updatedAt": "2026-12-13T04:39:26.768Z"
+  "updatedAt": "2026-12-19T08:11:39.858Z"
 }
