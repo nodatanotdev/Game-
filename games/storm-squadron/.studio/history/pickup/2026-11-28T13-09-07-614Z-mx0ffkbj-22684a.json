@@ -1,0 +1,21 @@
+{
+  "savedAt": "2026-11-28T13:09:07.615Z",
+  "file": "/home/user/Game-/games/storm-squadron/.studio/history/pickup/2026-11-28T13-09-07-614Z-mx0ffkbj-22684a-pickup.svg",
+  "spec": {
+    "file": "assets/pickup.svg",
+    "label": "Kotak Suplai",
+    "size": [
+      256,
+      256
+    ],
+    "transparent": true
+  },
+  "record": {
+    "slot": "pickup",
+    "file": "assets/pickup.svg",
+    "source": "template",
+    "appliedAt": "2026-11-28T12:57:35.817Z",
+    "license": "MIT (bundled template art, original to dsh-game-studio)",
+    "sha256": "2b0fb8f03e700b0703645ea3b78a5ce0ae5068fe2aa9f7ca9cc40b88b3dd213d"
+  }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Hostile interceptor, top view, nose DOWN (flies toward the player) -->
+  <g fill="#565d68">
+    <path d="M128 160 L30 106 L30 90 L106 88 L106 160 Z"/>
+    <path d="M128 160 L226 106 L226 90 L150 88 L150 160 Z"/>
+  </g>
+  <g fill="#4a505a">
+    <path d="M116 66 L56 36 L56 20 L114 24 Z"/>
+    <path d="M140 66 L200 36 L200 20 L142 24 Z"/>
+  </g>
+  <path d="M112 80 L96 42 L104 38 L120 68 Z" fill="#3d434c"/>
+  <path d="M144 80 L160 42 L152 38 L136 68 Z" fill="#3d434c"/>
+  <path d="M128 238 C121 222 117 204 116 172 L114 106 C114 70 118 42 122 24 L134 24 C138 42 142 70 142 106 L140 172 C140 204 135 222 128 238 Z" fill="#a84048"/>
+  <path d="M128 238 C124 228 121 218 119 206 L137 206 C135 218 132 228 128 238 Z" fill="#8f3438"/>
+  <ellipse cx="128" cy="178" rx="8" ry="20" fill="#ffb347" stroke="#5a2c10" stroke-width="3"/>
+  <circle cx="122" cy="25" r="6" fill="#2e333b"/>
+  <circle cx="134" cy="25" r="6" fill="#2e333b"/>
+  <path d="M116 136 L140 136 M115 86 L141 86" stroke="#565d68" stroke-width="2" opacity="0.8"/>
+</svg>

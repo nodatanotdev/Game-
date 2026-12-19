@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512">
+  <!-- Aircraft carrier, top view, bow UP. Based on aerial carrier photos:
+       dark angular flight deck, angled landing strip with yellow line,
+       island superstructure on the right, parked jets along the edges, stern wake. -->
+  <path d="M512 10 L705 58 L832 118 L856 208 L856 372 L816 448 L208 448 L168 372 L168 208 L192 118 L319 58 Z" fill="#333a44"/>
+  <path d="M512 28 L692 70 L812 126 L834 212 L834 368 L798 432 L226 432 L190 368 L190 212 L212 126 L332 70 Z" fill="#5a636e"/>
+  <!-- angled landing deck band -->
+  <path d="M414 432 L468 94 L562 100 L522 432 Z" fill="#4e5660"/>
+  <!-- landing centerline (white dashes) -->
+  <path d="M494 424 L517 106" stroke="#e8e4d8" stroke-width="5" stroke-dasharray="26 18" fill="none"/>
+  <!-- deck edge yellow line -->
+  <path d="M432 428 L477 98" stroke="#e3b53c" stroke-width="5" opacity="0.92" fill="none"/>
+  <!-- arresting wires -->
+  <path d="M430 330 L548 335 M428 356 L546 361 M432 384 L550 388" stroke="#cfd4da" stroke-width="3" opacity="0.85"/>
+  <!-- bow number -->
+  <text x="556" y="140" font-size="46" font-family="sans-serif" font-weight="bold" fill="#e8e4d8" transform="rotate(-4 556 140)">76</text>
+  <!-- island superstructure (right side) -->
+  <rect x="698" y="176" width="94" height="132" rx="9" fill="#6d7683"/>
+  <rect x="710" y="192" width="70" height="40" rx="4" fill="#3a414b"/>
+  <rect x="710" y="246" width="70" height="46" rx="4" fill="#3a414b"/>
+  <path d="M745 176 L745 122 M698 126 L792 126" stroke="#2e343d" stroke-width="6" fill="none"/>
+  <circle cx="745" cy="120" r="11" fill="#cfd4da"/>
+  <!-- deck elevators -->
+  <rect x="596" y="228" width="62" height="46" rx="3" fill="#4a525c"/>
+  <rect x="238" y="238" width="62" height="46" rx="3" fill="#4a525c"/>
+  <!-- parked jets, bow right -->
+  <g fill="#8b96a3">
+    <path d="M600 84 l9 20 l-18 0 z"/>
+    <path d="M634 78 l9 20 l-18 0 z"/>
+    <path d="M668 76 l9 20 l-18 0 z"/>
+    <path d="M702 74 l9 20 l-18 0 z"/>
+    <path d="M736 72 l9 20 l-18 0 z"/>
+    <path d="M770 70 l9 20 l-18 0 z"/>
+  </g>
+  <!-- parked jets, port edge -->
+  <g fill="#8b96a3">
+    <path d="M262 96 l20 8 l-14 12 z"/>
+    <path d="M256 130 l20 8 l-14 12 z"/>
+    <path d="M252 164 l20 8 l-14 12 z"/>
+    <path d="M248 198 l20 8 l-14 12 z"/>
+  </g>
+  <!-- deck outline detail -->
+  <path d="M512 46 L676 84 L790 134 L812 214 L812 362 L780 416 L244 416 L212 362 L212 214 L234 134 L348 84 Z" fill="none" stroke="#47505b" stroke-width="4"/>
+  <!-- stern wake foam -->
+  <path d="M296 442 Q512 466 728 442 L736 468 Q512 496 288 468 Z" fill="#dff1f7" opacity="0.8"/>
+  <path d="M352 470 Q512 488 672 470" stroke="#ffffff" stroke-width="8" opacity="0.5" fill="none"/>
+</svg>

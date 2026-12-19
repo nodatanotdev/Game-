@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- F/A-18 style strike fighter, top view, nose UP. Ref: US Navy Hornet top-down photos -->
+  <g fill="#8b96a3">
+    <path d="M128 96 L30 150 L30 166 L106 168 L106 96 Z"/>
+    <path d="M128 96 L226 150 L226 166 L150 168 L150 96 Z"/>
+  </g>
+  <g fill="#7e8894">
+    <path d="M116 190 L56 220 L56 236 L114 232 Z"/>
+    <path d="M140 190 L200 220 L200 236 L142 232 Z"/>
+  </g>
+  <path d="M112 176 L96 214 L104 218 L120 188 Z" fill="#6f7885"/>
+  <path d="M144 176 L160 214 L152 218 L136 188 Z" fill="#6f7885"/>
+  <path d="M128 18 C121 34 117 52 116 84 L114 150 C114 186 118 214 122 232 L134 232 C138 214 142 186 142 150 L140 84 C139 52 135 34 128 18 Z" fill="#a9b4bf"/>
+  <path d="M128 18 C124 28 121 38 119 50 L137 50 C135 38 132 28 128 18 Z" fill="#8b96a3"/>
+  <path d="M108 112 L100 134 L106 140 L112 118 Z" fill="#5f6a76"/>
+  <path d="M148 112 L156 134 L150 140 L144 118 Z" fill="#5f6a76"/>
+  <ellipse cx="128" cy="78" rx="8" ry="20" fill="#38c2d8" stroke="#22434d" stroke-width="3"/>
+  <circle cx="122" cy="231" r="6" fill="#3a424c"/>
+  <circle cx="134" cy="231" r="6" fill="#3a424c"/>
+  <path d="M116 120 L140 120 M115 170 L141 170" stroke="#8b96a3" stroke-width="2" opacity="0.8"/>
+</svg>

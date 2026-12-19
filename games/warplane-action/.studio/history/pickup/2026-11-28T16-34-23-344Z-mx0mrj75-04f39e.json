@@ -1,0 +1,21 @@
+{
+  "savedAt": "2026-11-28T16:34:23.345Z",
+  "file": "/home/user/Game-/games/warplane-action/.studio/history/pickup/2026-11-28T16-34-23-344Z-mx0mrj75-04f39e-pickup.svg",
+  "spec": {
+    "file": "assets/pickup.svg",
+    "label": "Kotak Suplai",
+    "size": [
+      256,
+      256
+    ],
+    "transparent": true
+  },
+  "record": {
+    "slot": "pickup",
+    "file": "assets/pickup.svg",
+    "source": "template",
+    "appliedAt": "2026-11-28T16:25:31.450Z",
+    "license": "MIT (bundled template art, original to dsh-game-studio)",
+    "sha256": "c9eaf4bdee19ee88974b9aa69acfd0332a1b58d493be46faf22b61593f6cda3c"
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Heavy bomber (mini-boss), top view, nose DOWN. Huge swept wings, 4 nacelles -->
+  <path d="M128 244 L8 112 L8 70 L120 68 L120 44 L136 44 L136 68 L248 70 L248 112 Z" fill="#494f59"/>
+  <path d="M128 244 L60 130 L60 108 L196 108 L196 130 Z" fill="#565d68"/>
+  <rect x="34" y="76" width="22" height="46" rx="8" fill="#2e333b"/>
+  <rect x="70" y="72" width="22" height="46" rx="8" fill="#2e333b"/>
+  <rect x="164" y="72" width="22" height="46" rx="8" fill="#2e333b"/>
+  <rect x="200" y="76" width="22" height="46" rx="8" fill="#2e333b"/>
+  <path d="M128 250 C119 230 113 196 113 150 L113 66 C113 40 120 22 128 8 C136 22 143 40 143 66 L143 150 C143 196 137 230 128 250 Z" fill="#5a2730"/>
+  <ellipse cx="128" cy="204" rx="10" ry="24" fill="#ff8c5a" stroke="#4a1d10" stroke-width="3"/>
+  <path d="M104 44 L128 30 L152 44 L152 58 L104 58 Z" fill="#3f1a21"/>
+  <circle cx="121" cy="252" r="5" fill="#2e333b"/>
+  <circle cx="135" cy="252" r="5" fill="#2e333b"/>
+  <path d="M117 110 L139 110 M116 160 L140 160" stroke="#494f59" stroke-width="3" opacity="0.8"/>
+</svg>

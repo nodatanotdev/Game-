@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Flying fortress boss, top view, nose DOWN. Four engine pods, gun blisters, twin tail -->
+  <path d="M128 246 L6 118 L6 66 L110 64 L110 36 L146 36 L146 64 L250 66 L250 118 Z" fill="#3a2a30"/>
+  <path d="M128 246 L54 138 L54 112 L202 112 L202 138 Z" fill="#4a333b"/>
+  <path d="M18 72 L110 70 L110 96 L14 98 Z" fill="#5a4149"/>
+  <path d="M238 72 L146 70 L146 96 L242 98 Z" fill="#5a4149"/>
+  <rect x="22" y="80" width="18" height="40" rx="7" fill="#20242b"/>
+  <rect x="54" y="78" width="18" height="40" rx="7" fill="#20242b"/>
+  <rect x="184" y="78" width="18" height="40" rx="7" fill="#20242b"/>
+  <rect x="216" y="80" width="18" height="40" rx="7" fill="#20242b"/>
+  <circle cx="31" cy="100" r="9" fill="#5d6570"/>
+  <circle cx="63" cy="98" r="9" fill="#5d6570"/>
+  <circle cx="193" cy="98" r="9" fill="#5d6570"/>
+  <circle cx="225" cy="100" r="9" fill="#5d6570"/>
+  <path d="M128 252 C118 232 111 198 111 152 L111 60 C111 34 119 16 128 4 C137 16 145 34 145 60 L145 152 C145 198 138 232 128 252 Z" fill="#7d2f38"/>
+  <path d="M128 252 C124 242 121 232 119 220 L137 220 C135 232 132 242 128 252 Z" fill="#612428"/>
+  <ellipse cx="128" cy="208" rx="10" ry="24" fill="#ffb347" stroke="#4a1d10" stroke-width="3"/>
+  <path d="M102 40 L128 26 L154 40 L154 56 L102 56 Z" fill="#4d1d24"/>
+  <circle cx="108" cy="120" r="12" fill="#20242b"/>
+  <circle cx="148" cy="120" r="12" fill="#20242b"/>
+  <circle cx="108" cy="120" r="4" fill="#0c0e12"/>
+  <circle cx="148" cy="120" r="4" fill="#0c0e12"/>
+  <path d="M116 160 L140 160 M115 196 L141 196" stroke="#4a333b" stroke-width="3" opacity="0.8"/>
+</svg>

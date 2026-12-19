@@ -1,0 +1,20 @@
+{
+  "number": 5,
+  "buildId": "0da8f1d75af4",
+  "createdAt": "2026-11-28T13:27:31.694Z",
+  "note": "difficulty balance: fewer enemies, slower bullets, longer fire gaps",
+  "title": "Skuadron Badai",
+  "bytes": 63126,
+  "files": {
+    "game.js": "00698d0034edc8436dcfd0bafe1d2edb50479da4c042436d617c4dfc5358aad7",
+    "game.json": "2cdb2949043b66b4c20708e8ad2eaab261862c9f3f63402594147a6b21c2dfcf",
+    "assets/ASSETS.json": "585315eaab714efa5634a8345c8b72ea1e88fd2520b3ae5cdfd1019d08308aa2",
+    "assets/bomber.svg": "c7517fa4d627d2dcb0904406969293663e4b6df7734749c3d14a0eacf74f1587",
+    "assets/carrier.svg": "b7652cadc5a9142382eb24868ad103337e302c3e9e19d645e3a86bbf30561253",
+    "assets/fighter.svg": "6629205476c663064ae5abdb5def38791d8a2212495adf24759a1eadbf475e96",
+    "assets/gunship.svg": "2e225d9179a09f7427a6b8792eecbc40b653ffc2426313a7594b7de2b46db3f0",
+    "assets/jet.svg": "71b050c26c39165197a634dfb76985984076d2b59bc6da26b1204471efc54a2e",
+    "assets/ocean.svg": "4704ebc5577c92722c2ca9214ce044b7fcfbfe53d1bdae30aedbc816f8274ddb",
+    "assets/pickup.svg": "16ec4227fcdca878b7fd5e370791a3f555d0002e964144739a648445d48c6c39"
+  }
+}

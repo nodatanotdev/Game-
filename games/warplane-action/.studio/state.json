@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "project": "/home/user/Game-/games/warplane-action",
+  "title": "Warplane Action",
+  "orientation": "portrait",
+  "build": {
+    "artifact": "/home/user/Game-/games/warplane-action/dist/index.html",
+    "buildId": "4c27442156e3",
+    "bytes": 887970,
+    "title": "Warplane Action",
+    "builtAt": "2026-12-19T08:11:39.847Z"
+  },
+  "slots": {
+    "jet": {
+      "label": "Jet Tempur",
+      "file": "assets/jet.svg",
+      "transparent": true,
+      "record": {
+        "slot": "jet",
+        "file": "assets/jet.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.341Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "a05275c25a3e492a09af4039c2bde0f53496e0fc3a040c6a300854512c4ffa0b"
+      },
+      "history": 0,
+      "candidates": []
+    },
+    "fighter": {
+      "label": "Jet Musuh",
+      "file": "assets/fighter.svg",
+      "transparent": true,
+      "record": {
+        "slot": "fighter",
+        "file": "assets/fighter.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.342Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "5b42c4236f1a7d25eb23c2795c71822953c07524af396f29586561697cd09053"
+      },
+      "history": 0,
+      "candidates": []
+    },
+    "gunship": {
+      "label": "Gunship",
+      "file": "assets/gunship.svg",
+      "transparent": true,
+      "record": {
+        "slot": "gunship",
+        "file": "assets/gunship.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.342Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "4af0af73312fdf16d0ac8dc2f9fe573090afae7376fb2da5eb9dae9f973f0716"
+      },
+      "history": 0,
+      "candidates": []
+    },
+    "bomber": {
+      "label": "Bomber",
+      "file": "assets/bomber.svg",
+      "transparent": true,
+      "record": {
+        "slot": "bomber",
+        "file": "assets/bomber.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.343Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "c68c0b096792dece2fc5d01e2ce4eba4635a1b472d27692942f1aeb0ae961a22"
+      },
+      "history": 0,
+      "candidates": []
+    },
+    "fortress": {
+      "label": "Benteng Terbang",
+      "file": "assets/fortress.svg",
+      "transparent": true,
+      "record": {
+        "slot": "fortress",
+        "file": "assets/fortress.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.343Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "ea1d154e90395e564245900cd5e64210d40aa6694109c77ea5b214ddde8a66e1"
+      },
+      "history": 0,
+      "candidates": []
+    },
+    "pickup": {
+      "label": "Kotak Suplai",
+      "file": "assets/pickup.svg",
+      "transparent": true,
+      "record": {
+        "slot": "pickup",
+        "file": "assets/pickup.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.346Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "23d12fcb4f3ee29fa8ce66b8111dd8d826dc06ea28e155e02a75be37f21948a4",
+        "basedOn": {
+          "source": "template",
+          "file": "assets/pickup.svg",
+          "license": "MIT (bundled template art, original to dsh-game-studio)"
+        }
+      },
+      "history": 1,
+      "candidates": []
+    },
+    "shield": {
+      "label": "Kotak Perisai",
+      "file": "assets/shield.svg",
+      "transparent": true,
+      "record": {
+        "slot": "shield",
+        "file": "assets/shield.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.347Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "844086fbf1c3db9204f54149e92eecdb0f906022e1956761fb90b0f51c0b2c4e"
+      },
+      "history": 0,
+      "candidates": []
+    },
+    "carrier": {
+      "label": "Kapal Induk",
+      "file": "assets/carrier.svg",
+      "transparent": true,
+      "record": {
+        "slot": "carrier",
+        "file": "assets/carrier.svg",
+        "source": "edited",
+        "appliedAt": "2026-11-28T16:34:23.347Z",
+        "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+        "sha256": "6df86b8ead91b2fb11b1a7c5f671e7cdfba8d2444f28917c237d01700dc86d7f"
+      },
+      "history": 0,
+      "candidates": []
+    }
+  },
+  "spend": {
+    "openaiImages": 0,
+    "openaiUsd": 0,
+    "codexImages": 0,
+    "codexTokens": 0
+  },
+  "jobs": [],
+  "versions": [
+    {
+      "number": 36,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-19T08:11:39.853Z",
+      "buildId": "4c27442156e3"
+    },
+    {
+      "number": 35,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-19T08:09:22.714Z",
+      "buildId": "f28c6ad5fb27"
+    },
+    {
+      "number": 34,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-19T08:07:52.095Z",
+      "buildId": "8dd74f43b9b7"
+    },
+    {
+      "number": 33,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T04:39:26.761Z",
+      "buildId": "601b52d25885"
+    },
+    {
+      "number": 32,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T04:38:19.068Z",
+      "buildId": "4b3312b32e47"
+    },
+    {
+      "number": 31,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T04:37:13.417Z",
+      "buildId": "554185daa6f8"
+    },
+    {
+      "number": 30,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T04:36:35.356Z",
+      "buildId": "ad1f03a78681"
+    },
+    {
+      "number": 29,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T04:34:40.733Z",
+      "buildId": "86821d4e5adf"
+    },
+    {
+      "number": 28,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T04:32:37.701Z",
+      "buildId": "b948af6bbf82"
+    },
+    {
+      "number": 27,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T03:57:02.522Z",
+      "buildId": "3aee8195c743"
+    },
+    {
+      "number": 26,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-13T03:51:30.902Z",
+      "buildId": "e54f32f55382"
+    },
+    {
+      "number": 25,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:45:53.011Z",
+      "buildId": "2d95dbcf8035"
+    },
+    {
+      "number": 24,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:44:47.245Z",
+      "buildId": "c2cd77267092"
+    },
+    {
+      "number": 23,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:43:43.680Z",
+      "buildId": "0961ba49ee11"
+    },
+    {
+      "number": 22,
+      "note": "Rebuilt",
+      "createdAt": "2026-12-11T15:43:18.234Z",
+      "buildId": "09d40c20d0d5"
+    }
+  ],
+  "share": null,
+  "updatedAt": "2026-12-19T08:11:39.858Z"
+}
